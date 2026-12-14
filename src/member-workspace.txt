@@ -1,0 +1,463 @@
+let workspaceData = null;
+let workspaceCollection = null;
+let workspaceRequest = 0;
+let workspaceAccount = null;
+let workspaceEditorRepo = null;
+
+const workspaceStatuses = { '': 'No status', to_try: 'To try', testing: 'Testing', using: 'Using' };
+
+function initWorkspace() {
+  workspaceAccount = window.currentNeonIdentity?.signed_in ? window.currentNeonIdentity.email : null;
+  initRepositoryAlerts();
+  $('#workspace-sign-in').onclick = () => $('#login-dialog').showModal();
+  $('#workspace-refresh').onclick = () => loadWorkspace();
+  $('#workspace-collection').onchange = event => {
+    const selected = event.target.value;
+    workspaceCollection = selected === 'notes' ? selected : Number(selected) || null;
+    renderWorkspace();
+  };
+  $('#workspace-new').onclick = () => openCollectionEditor();
+  $('#workspace-rename').onclick = () => openCollectionEditor(workspaceCollection);
+  $('#workspace-delete').onclick = () => {
+    const collection = workspaceData.collections.find(item => item.id === workspaceCollection);
+    if (!collection) return;
+    $('#workspace-delete-name').textContent = collection.name;
+    $('#workspace-delete-error').textContent = '';
+    $('#workspace-delete-form').dataset.id = collection.id;
+    $('#workspace-delete-dialog').showModal();
+  };
+  document.querySelectorAll('[data-workspace-close]').forEach(button => {
+    button.onclick = () => button.closest('dialog').close();
+  });
+  $('#workspace-collection-form').onsubmit = saveCollection;
+  $('#workspace-delete-form').onsubmit = deleteCollection;
+  $('#workspace-repo-form').onsubmit = saveWorkspaceRepository;
+  $('#workspace-list').onclick = handleWorkspaceCard;
+  window.addEventListener('repo-auth-change', () => {
+    const account = window.currentNeonIdentity?.signed_in ? window.currentNeonIdentity.email : null;
+    if (workspaceAccount === account) return;
+    workspaceAccount = account;
+    workspaceData = null;
+    workspaceCollection = null;
+    workspaceEditorRepo = null;
+    workspaceRequest++;
+    $('#workspace-list').replaceChildren();
+    $('#workspace-collection').replaceChildren();
+    $('#workspace-repo-form').reset();
+    $('#workspace-repo-name').textContent = '';
+    $('#workspace-delete-name').textContent = '';
+    $('#workspace-membership').replaceChildren();
+    $('#workspace-collection-form').reset();
+    for (const selector of ['#workspace-repo-dialog', '#workspace-collection-dialog', '#workspace-delete-dialog']) {
+      $(selector).close();
+    }
+    if (!$('#workspace').classList.contains('hidden')) loadWorkspace();
+  });
+}
+
+async function loadWorkspace() {
+  const request = ++workspaceRequest;
+  $('#workspace-guest').hidden = signedIn;
+  $('#workspace-member').hidden = !signedIn;
+  if (!signedIn) return;
+  loadWorkspaceAlerts();
+  $('#workspace-error').textContent = '';
+  $('#workspace-refresh').hidden = true;
+  if (!workspaceData) $('#workspace-list').innerHTML = '<p class="copy">Loading your workspace…</p>';
+  $('#workspace-controls').hidden = !workspaceData;
+  try {
+    const result = await api('/api/workspace');
+    if (request !== workspaceRequest || !signedIn) return;
+    workspaceData = result;
+    if (typeof workspaceCollection === 'number' && !result.collections.some(item => item.id === workspaceCollection)) {
+      workspaceCollection = null;
+    }
+    renderWorkspace();
+  } catch (error) {
+    if (request !== workspaceRequest || !signedIn) return;
+    if (!workspaceData) $('#workspace-list').replaceChildren();
+    $('#workspace-error').textContent = error.message;
+    $('#workspace-refresh').hidden = false;
+  }
+}
+
+function renderWorkspace() {
+  const { collections, repositories } = workspaceData;
+  const watchlistCount = repositories.filter(repo => repo.saved).length;
+  $('#workspace-controls').hidden = false;
+  const notesCount = repositories.filter(repo => repo.note || repo.status).length;
+  $('#workspace-collection').innerHTML = '<option value="">Watchlist (' + watchlistCount + ')</option>' +
+    '<option value="notes">Notes and statuses (' + notesCount + ')</option>' +
+    collections.map(item => '<option value="' + Number(item.id) + '">' + esc(item.name) + '</option>').join('');
+  $('#workspace-collection').value = workspaceCollection ?? '';
+  const customCollection = typeof workspaceCollection === 'number';
+  $('#workspace-rename').hidden = !customCollection;
+  $('#workspace-delete').hidden = !customCollection;
+  const items = repositories.filter(repo => workspaceCollection === null
+    ? repo.saved
+    : workspaceCollection === 'notes' ? repo.note || repo.status : repo.collection_ids.includes(workspaceCollection));
+  const list = $('#workspace-list');
+  if (!items.length) {
+    list.innerHTML = workspaceCollection === null
+      ? '<div class="box panel"><h2>Your watchlist is empty</h2><p class="copy">Select the star beside any repository to save it here.</p><button class="btn primary" type="button" data-workspace-browse>Browse repositories</button></div>'
+      : workspaceCollection === 'notes'
+        ? '<div class="box panel"><h2>No notes or statuses yet</h2><p class="copy">Open a repository’s private details to add a note or set its status.</p><button class="btn" type="button" data-workspace-show-watchlist>Go to watchlist</button></div>'
+        : '<div class="box panel"><h2>This collection is empty</h2><p class="copy">Open a repository’s private details from your watchlist to add it to this collection.</p><button class="btn" type="button" data-workspace-show-watchlist>Go to watchlist</button></div>';
+    return;
+  }
+  list.innerHTML = items.map(repo => {
+    const growth = repo.growth_7d == null ? null : Number(repo.growth_7d);
+    const delta = growth == null ? 'Collecting data' : (growth > 0 ? '+' : '') + growth.toLocaleString();
+    const collectionNames = collections.filter(item => repo.collection_ids.includes(item.id));
+    return [
+      '<article class="panel workspace-card">',
+      '<div class="workspace-card-title"><div><h2><a class="repo" href="' + repoPath(repo.full_name) + '">' + esc(repo.full_name) + '</a></h2>',
+      '<p class="copy">' + esc([repo.category, repo.language].filter(Boolean).join(' · ')) + '</p></div>',
+      repo.status ? '<span class="workspace-status">' + esc(workspaceStatuses[repo.status]) + '</span>' : '',
+      '</div><dl class="workspace-metrics">',
+      '<div><dt>Stars</dt><dd>' + Number(repo.stars).toLocaleString() + '</dd></div>',
+      '<div><dt>7-day star growth</dt><dd class="' + (growth > 0 ? 'workspace-positive' : '') + '">' + delta + '</dd></div>',
+      '<div><dt>Latest code activity</dt><dd>' + esc(displayDate(repo.pushed_at)) + '</dd></div></dl>',
+      repo.note ? '<p class="workspace-note"><strong>Private note</strong><span>' + esc(repo.note) + '</span></p>' : '',
+      collectionNames.length ? '<p class="workspace-tags">' + collectionNames.map(item => '<span class="workspace-status">' + esc(item.name) + '</span>').join('') + '</p>' : '',
+      '<div class="workspace-actions"><button class="btn" type="button" data-workspace-edit="' + esc(repo.full_name) + '">Edit private details</button>',
+      '<button class="btn" type="button" data-alerts-repo="' + esc(repo.full_name) + '">Email alerts</button>',
+      '<button class="btn" type="button" data-workspace-toggle="' + esc(repo.full_name) + '" aria-pressed="' + String(repo.saved) + '">' + (repo.saved ? '★ On watchlist' : '☆ Add to watchlist') + '</button>',
+      '</div></article>'
+    ].join('');
+  }).join('');
+}
+
+function openCollectionEditor(id = null) {
+  const collection = workspaceData.collections.find(item => item.id === id);
+  $('#workspace-collection-title').textContent = collection ? 'Rename collection' : 'New collection';
+  $('#workspace-collection-form').dataset.id = collection?.id ?? '';
+  $('#workspace-collection-name').value = collection?.name ?? '';
+  $('#workspace-collection-error').textContent = '';
+  $('#workspace-collection-dialog').showModal();
+  $('#workspace-collection-name').focus();
+}
+
+async function runWorkspaceForm(event, endpoint, body, after) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('[type="submit"]');
+  const errorBox = form.querySelector('[role="alert"]');
+  const account = workspaceAccount;
+  button.disabled = true;
+  errorBox.textContent = '';
+  try {
+    const result = await api(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!signedIn || account !== workspaceAccount) return;
+    after(result);
+    form.closest('dialog').close();
+    await loadWorkspace();
+  } catch (error) {
+    if (signedIn && account === workspaceAccount) errorBox.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function saveCollection(event) {
+  const id = Number(event.currentTarget.dataset.id);
+  return runWorkspaceForm(event, '/api/workspace', {
+    action: id ? 'rename' : 'create',
+    id,
+    name: $('#workspace-collection-name').value
+  }, result => {
+    workspaceCollection = result.id;
+    toast(id ? 'Collection renamed.' : 'Collection created.');
+  });
+}
+
+function deleteCollection(event) {
+  return runWorkspaceForm(event, '/api/workspace', {
+    action: 'delete',
+    id: Number(event.currentTarget.dataset.id)
+  }, () => {
+    workspaceCollection = null;
+    toast('Collection deleted.');
+  });
+}
+
+function openWorkspaceRepository(repo) {
+  workspaceEditorRepo = repo.full_name;
+  $('#workspace-repo-name').textContent = repo.full_name;
+  $('#workspace-repo-note').value = repo.note;
+  $('#workspace-repo-status').value = repo.status;
+  $('#workspace-repo-error').textContent = '';
+  $('#workspace-membership').innerHTML = workspaceData.collections.map(item =>
+    '<label class="workspace-check"><input type="checkbox" value="' + Number(item.id) + '"' +
+    (repo.collection_ids.includes(item.id) ? ' checked' : '') + '><span>' + esc(item.name) + '</span></label>'
+  ).join('') || '<p class="copy">Create a collection in My Workspace to start grouping repositories.</p>';
+  $('#workspace-repo-dialog').showModal();
+}
+
+function saveWorkspaceRepository(event) {
+  const memberships = [...$('#workspace-membership').querySelectorAll('input')];
+  return runWorkspaceForm(event, '/api/workspace', {
+    action: 'edit',
+    name: workspaceEditorRepo,
+    status: $('#workspace-repo-status').value,
+    note: $('#workspace-repo-note').value,
+    shownCollectionIds: memberships.map(input => Number(input.value)),
+    collectionIds: memberships.filter(input => input.checked).map(input => Number(input.value))
+  }, () => toast('Private details saved.'));
+}
+
+async function handleWorkspaceCard(event) {
+  if (event.target.closest('[data-workspace-browse]')) {
+    view('market');
+    return;
+  }
+  if (event.target.closest('[data-workspace-show-watchlist]')) {
+    workspaceCollection = null;
+    renderWorkspace();
+    $('#workspace-collection').focus();
+    return;
+  }
+  const button = event.target.closest('[data-workspace-edit], [data-workspace-toggle]');
+  if (!button || !workspaceData || !signedIn) return;
+  const repo = workspaceData.repositories.find(item => item.full_name ===
+    (button.dataset.workspaceEdit ?? button.dataset.workspaceToggle));
+  if (!repo) return;
+  if (button.hasAttribute('data-workspace-edit')) {
+    openWorkspaceRepository(repo);
+    return;
+  }
+  const account = workspaceAccount;
+  button.disabled = true;
+  try {
+    await api('/api/favorites', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: repo.full_name, favorite: !repo.saved })
+    });
+    if (!signedIn || account !== workspaceAccount) return;
+    if (repo.saved) favoriteNames.delete(repo.full_name.toLowerCase());
+    else favoriteNames.add(repo.full_name.toLowerCase());
+    updateFavoriteStars();
+    toast(repo.saved ? 'Removed from watchlist.' : 'Added to watchlist.');
+    await loadWorkspace();
+    $('#workspace-collection').focus({ preventScroll: true });
+  } catch (error) {
+    if (signedIn && account === workspaceAccount) toast(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+let alertsRequest = 0;
+let alertsData;
+let alertRepo;
+let providerRequest = 0;
+let savingListingAlert = false;
+
+function initRepositoryAlerts() {
+  $('#listing-alert-toggle').onclick = toggleListingAlert;
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-alerts-repo]');
+    if (button) openAlertEditor(button);
+  });
+  $('#repository-alert-form').onsubmit = event => {
+    const target = $('#repository-alert-target').value;
+    return runWorkspaceForm(event, '/api/alerts', {
+      name: alertRepo,
+      releases: $('#repository-alert-releases').checked,
+      star_target: target === '' ? null : Number(target)
+    }, () => toast('Email alert preferences saved.'));
+  };
+
+  const providerForm = $('#resend-provider-form');
+  providerForm.onsubmit = async event => {
+    event.preventDefault();
+    const account = workspaceAccount;
+    const input = $('#resend-api-key');
+    const button = providerForm.querySelector('[type="submit"]');
+    const status = $('#resend-provider-status');
+    const key = input.value;
+    input.value = '';
+    status.textContent = '';
+    button.disabled = true;
+    try {
+      await api('/api/alerts/provider', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ key })
+      });
+      if (account !== workspaceAccount) return;
+      toast('Resend connected. Check your inbox for the test email.');
+      await Promise.all([loadAlertProvider(), loadMemberAlerts()]);
+    } catch (error) {
+      if (account === workspaceAccount) status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  window.addEventListener('repo-auth-change', () => {
+    alertsRequest++;
+    providerRequest++;
+    alertsData = null;
+    alertRepo = null;
+    savingListingAlert = false;
+    $('#listing-alert-status').textContent = '';
+    renderListingAlert();
+    $('#repository-alert-dialog').close();
+    $('#repository-alert-form').reset();
+    $('#repository-alert-repo').textContent = '';
+    $('#repository-alert-email').textContent = '';
+    $('#repository-alert-list').replaceChildren();
+    $('#resend-provider').hidden = true;
+    $('#resend-api-key').value = '';
+    $('#resend-provider-status').textContent = '';
+    if (signedIn && !$('#workspace').classList.contains('hidden')) loadWorkspaceAlerts();
+  });
+}
+
+function loadWorkspaceAlerts() {
+  if (!signedIn) return;
+  loadMemberAlerts().catch(() => {});
+  if (window.currentNeonIdentity?.is_admin && $('#resend-provider').hidden) loadAlertProvider();
+}
+
+async function loadAlertProvider() {
+  const request = ++providerRequest;
+  const section = $('#resend-provider');
+  const status = $('#resend-provider-status');
+  $('#resend-provider-form').hidden = true;
+  section.hidden = false;
+  try {
+    const result = await api('/api/alerts/provider');
+    if (request !== providerRequest) return;
+    status.textContent = result.connected ? 'Connected. Sender: ' + result.sender : 'Resend is not connected.';
+    $('#resend-provider-form').hidden = !result.can_connect;
+    $('#resend-connect').textContent = result.connected ? 'Replace key and send test' : 'Connect and send test';
+  } catch (error) {
+    if (request === providerRequest) status.textContent = error.message;
+  }
+}
+
+async function loadMemberAlerts() {
+  const request = ++alertsRequest;
+  const status = $('#repository-alert-status');
+  const list = $('#repository-alert-list');
+  try {
+    const result = await api('/api/alerts');
+    if (request !== alertsRequest || !signedIn) return null;
+    alertsData = result;
+    renderListingAlert();
+    status.textContent = alertsData.connected
+      ? 'Choose Email alerts on a repository to follow its latest GitHub release or a star target.'
+      : 'Email delivery is awaiting setup.';
+    list.innerHTML = alertsData.alerts.map(alert => {
+      const types = [];
+      if (alert.releases) types.push('New releases');
+      if (alert.star_target !== null) types.push(Number(alert.star_target).toLocaleString() + ' stars');
+      return '<li><span><strong>' + esc(alert.full_name) + '</strong> · ' + esc(types.join(' · ')) +
+        '</span> <button class="btn" type="button" data-alerts-repo="' + esc(alert.full_name) +
+        '" data-alerts-stars="' + Number(alert.stars) + '">Edit email alerts</button></li>';
+    }).join('');
+    return alertsData;
+  } catch (error) {
+    if (request === alertsRequest && signedIn) status.textContent = error.message;
+    throw error;
+  }
+}
+
+function renderListingAlert() {
+  const button = $('#listing-alert-toggle');
+  const enabled = !!alertsData?.new_listings;
+  button.textContent = enabled ? 'Turn off new listing emails' : 'Turn on new listing emails';
+  button.disabled = savingListingAlert || (!alertsData?.connected && !enabled);
+}
+
+async function toggleListingAlert() {
+  if (!signedIn || !alertsData || savingListingAlert) return;
+  const account = workspaceAccount;
+  const status = $('#listing-alert-status');
+  const enabled = !alertsData.new_listings;
+  savingListingAlert = true;
+  renderListingAlert();
+  status.textContent = '';
+  try {
+    await api('/api/alerts', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'new_listings', enabled })
+    });
+    if (account !== workspaceAccount || !signedIn) return;
+    if (alertsData) alertsData.new_listings = enabled;
+    status.textContent = enabled ? 'New listing emails are on.' : 'New listing emails are off.';
+  } catch (error) {
+    if (account === workspaceAccount) status.textContent = error.message;
+  } finally {
+    if (account === workspaceAccount) {
+      savingListingAlert = false;
+      renderListingAlert();
+    }
+  }
+}
+
+async function openAlertEditor(button) {
+  if (!signedIn) {
+    $('#login-dialog').showModal();
+    return;
+  }
+  const account = workspaceAccount;
+  const name = button.dataset.alertsRepo;
+  const dialog = $('#repository-alert-dialog');
+  const save = $('#repository-alert-save');
+  const error = $('#repository-alert-error');
+  alertRepo = name;
+  $('#repository-alert-form').reset();
+  $('#repository-alert-repo').textContent = name;
+  $('#repository-alert-email').textContent = 'Delivery email: ' + account;
+  $('#repository-alert-fields').disabled = true;
+  save.disabled = true;
+  save.hidden = false;
+  $('#repository-alert-clear').hidden = true;
+  error.textContent = 'Loading preferences…';
+  if (!dialog.open) dialog.showModal();
+  try {
+    const data = await loadMemberAlerts();
+    if (account !== workspaceAccount || alertRepo !== name || !data || !dialog.open) return;
+    const alert = data.alerts.find(item => item.full_name.toLowerCase() === name.toLowerCase());
+    const fields = $('#repository-alert-fields');
+    $('#repository-alert-releases').checked = !!alert?.releases;
+    $('#repository-alert-target').value = alert?.star_target ?? '';
+    fields.disabled = !data.connected;
+    save.disabled = !data.connected && !alert;
+    $('#repository-alert-clear').hidden = !alert;
+    $('#repository-alert-clear').disabled = !alert;
+    save.hidden = !data.connected;
+    error.textContent = data.connected ? '' : 'Email delivery is awaiting setup.';
+    $('#repository-alert-clear').onclick = async () => {
+      const form = $('#repository-alert-form');
+      const clear = $('#repository-alert-clear');
+      clear.disabled = true;
+      try {
+        await api('/api/alerts', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name, releases: false, star_target: null })
+        });
+        if (account !== workspaceAccount) return;
+        dialog.close();
+        toast('Email alerts turned off.');
+        if (!$('#workspace').classList.contains('hidden')) await loadMemberAlerts();
+      } catch (failure) {
+        if (account === workspaceAccount) form.querySelector('[role="alert"]').textContent = failure.message;
+      } finally {
+        clear.disabled = false;
+      }
+    };
+  } catch (failure) {
+    if (account === workspaceAccount && alertRepo === name) error.textContent = failure.message;
+  }
+}

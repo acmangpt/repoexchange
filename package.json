@@ -1,0 +1,21 @@
+{
+  "name": "repo-exchange",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "mkdir -p .build && esbuild src/client-auth.js --bundle --platform=browser --format=iife --outfile=.build/auth-client.txt && esbuild src/worker.js --bundle --format=esm --platform=browser --loader:.html=text --loader:.txt=text --outfile=dist/server/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@neon/auth": "^0.8.2",
+    "@neondatabase/serverless": "^1.2.0",
+    "esbuild": "^0.28.2",
+    "jose": "^6.2.17",
+    "marked": "^18.2.0",
+    "sanitize-html": "^2.18.2"
+  }
+}

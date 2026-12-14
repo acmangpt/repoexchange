@@ -1,0 +1,823 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Repo Exchange</title><style>
+:root{color-scheme:dark;--bg:#080d11;--panel:#10171b;--line:#28363a;--dim:#809497;--green:#4ff966;--yellow:#efc875;--white:#edf5f0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}header{height:70px;display:flex;align-items:center;gap:36px;border-bottom:1px solid var(--line);padding:0 30px;background:#0b1115}.brand{font-size:18px;font-weight:900;letter-spacing:.06em;white-space:nowrap}.brand span,.green{color:var(--green)}.logo{display:inline-grid;place-items:center;background:var(--green);color:#0b1711;width:28px;height:28px;margin-right:9px}.nav{display:flex;gap:24px;height:100%}.nav button{background:none;border:0;color:#9baaa8}.nav button.active{color:#fff;border-bottom:2px solid var(--green)}.righthead{margin-left:auto;display:flex;gap:10px}.btn{border:1px solid #4b5c56;background:transparent;color:#eaf7ee;padding:10px 14px;font-weight:700}.btn.primary{background:var(--green);color:#06110b;border-color:var(--green)}.btn:hover{filter:brightness(1.14)}
+.ticker {
+  border-bottom: 1px solid var(--line);
+  font: 10px ui-monospace, monospace;
+  color: #9baaa8;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll var(--ticker-duration, 180s) linear infinite;
+}
+.ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 100vw;
+  padding: 10px 0;
+}
+.ticker-item { padding: 0 18px; white-space: nowrap; }
+.ticker b { color: var(--green); margin-left: 10px; }
+@keyframes ticker-scroll {
+  to { transform: translateX(-50%); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker { overflow-x: auto; scrollbar-width: thin; }
+  .ticker-track { animation: none; }
+  .ticker-group[aria-hidden="true"] { display: none; }
+}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);min-height:90vh}aside{border-right:1px solid var(--line);padding:25px 14px}.eyebrow,.label{font:10px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}.eyebrow{color:var(--green);font-weight:700}.side-label{padding:10px}.side{background:none;border:0;color:#9caaa7;padding:12px;width:100%;text-align:left}.side:hover,.side.active{background:#14251d;color:var(--green);border-left:2px solid var(--green)}.rule{height:1px;background:var(--line);margin:20px 0}main{padding:35px 38px;min-width:0}.hero{display:flex;justify-content:space-between;gap:20px}h1{font-size:clamp(28px,3vw,42px);letter-spacing:-.045em;line-height:1.1;margin:12px 0}h2,h3,p{margin:0}.sub{color:#a4b3ae;line-height:1.6}.badge{font:10px ui-monospace,monospace;color:var(--yellow);border:1px solid #6f5c35;padding:7px 9px;align-self:start;white-space:nowrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin:28px 0}.stat{padding:17px 20px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat strong{display:block;font:600 20px ui-monospace,monospace;margin:9px 0}.stat small{color:var(--dim)}.content{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}.panel{border:1px solid var(--line);background:var(--panel);margin-bottom:18px}.panelhead{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}.panelhead h2{font-size:16px}.box{padding:20px}.tiny{font:10px ui-monospace,monospace;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}.tools{padding:15px 20px;display:flex;gap:8px;flex-wrap:wrap}input,select,textarea{background:#0b1215;border:1px solid #354541;color:#eaf6ee;padding:10px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green)}.tools input{flex:1;min-width:140px}.period{display:flex;border:1px solid #34463d}.period button{border:0;background:none;color:#94a49d;padding:9px 11px;font:11px ui-monospace,monospace}.period button.active{background:var(--green);color:#08110b}.tablewrap{overflow:auto}table{width:100%;min-width:650px;border-collapse:collapse;text-align:left}th{font:10px ui-monospace,monospace;color:var(--dim);padding:13px 20px;border-bottom:1px solid var(--line)}td{padding:16px 20px;border-bottom:1px solid #202e2a;vertical-align:middle}tr:last-child td{border-bottom:0}td:nth-child(2){min-width:230px}.repo{font-weight:750;color:#ecf8ef;text-decoration:none}.repo:hover{color:var(--green)}.desc{font-size:12px;color:#8b9c96;margin-top:5px;line-height:1.4}.mono{font:12px ui-monospace,monospace;white-space:nowrap}.pill{background:#1b3027;color:#a2dfbd;padding:5px 7px;font:10px ui-monospace,monospace;white-space:nowrap}.copy{color:#9daea8;font-size:13px;line-height:1.6;margin:11px 0}.featured{font-weight:750;font-size:17px}.chart{height:85px;display:flex;align-items:end;gap:5px;margin:20px 0 8px;border-bottom:1px solid #42544a}.chart i{flex:1;background:linear-gradient(to top,#123e25,#4ff966);opacity:.8}.foot{font:10px ui-monospace,monospace;color:#70857a;padding:20px 0}.hidden{display:none!important}.back{border:0;background:none;color:var(--green);padding:0;margin-bottom:20px}.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.review-card{border:1px solid var(--line);background:var(--panel);padding:20px}.review-card h3{margin:10px 0}.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.notice{font-size:12px;color:#9aaca4;line-height:1.5}.form{display:grid;gap:12px}.form label{display:grid;gap:6px;color:#b1c1b7;font-size:12px}.form input,.form select,.form textarea{width:100%}dialog{background:#10191a;color:white;border:1px solid #4b6558;width:min(500px,calc(100% - 30px));padding:0}dialog::backdrop{background:#000b}.dialoghead{padding:20px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}.dialoghead button{background:none;color:white;border:0;font-size:24px}.toast{position:fixed;bottom:20px;right:20px;background:#1c392a;border:1px solid var(--green);padding:15px;max-width:350px}.sr{position:absolute;left:-9999px}
+.market-controls{display:flex;align-items:center;gap:24px;margin:24px 0 32px}.market-controls .notice a{color:#9faeb9;text-decoration:none;margin-left:6px}.editors-panel{border-top:2px solid var(--yellow)}.submit-panel{border:1px solid var(--green)}.inline-link{color:#90dff5;text-decoration:none;font-weight:700;font-size:12px}.rank{color:#dbe8e1;font-weight:700}.cat-AI{background:#2a2041;color:#d8b6ff}.cat-Developer-Tools{background:#20333c;color:#b7daec}.cat-Data{background:#143e43;color:#74f2f4}.cat-Design{background:#473b17;color:#ffd974}.lang-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:#91a1a7}.sparkline{display:block;width:105px;height:34px}.chart-svg{width:100%;height:135px;display:block}.chart-grid{stroke:#2d3b40;stroke-width:1}.market-chart{min-height:130px;display:flex;align-items:center;justify-content:center}.spark-empty{color:#879b94;font-size:11px}.chart-meta{display:flex;justify-content:space-between;margin-top:8px}.inline-submit .form input{width:100%}.ai-report{border:1px solid #3c5548;background:#0b1512;padding:16px;margin-top:18px;overflow-wrap:anywhere}.ai-report h3{font-size:13px;margin:16px 0 8px}.ai-finding{border-left:2px solid #efc875;padding-left:10px;margin:12px 0}.ai-finding p{margin-top:5px}.ai-report details{margin-top:12px}.ai-report summary{cursor:pointer}
+
+.mobile-only,
+.metric-label {
+  display: none;
+}
+
+.brand .logo {
+  position: relative;
+  vertical-align: middle;
+  color: #0b1711;
+}
+.brand .logo::before,
+.brand .logo::after {
+  content: "";
+  position: absolute;
+}
+.brand .logo::before {
+  width: 13px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+.brand .logo::after {
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid;
+  border-right: 2px solid;
+}
+.repo, .desc { overflow-wrap: anywhere; }
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.review-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tablewrap { container-type: inline-size; }
+.leaderboard :is(th, td) { padding-inline: 14px; }
+
+@media (max-width: 1400px) {
+  main { padding-inline: 24px; }
+  .content { grid-template-columns: minmax(0, 1fr); }
+  .rightcol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+  .rightcol .panel { margin: 0; }
+  .rightcol .panel:last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 1080px) {
+  header {
+    height: auto;
+    min-height: 64px;
+    padding: 9px 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .brand { font-size: 15px; }
+  .brand .logo { margin-right: 7px; }
+  .nav,
+  .righthead [data-view="admin" hidden] { display: none; }
+  .righthead { margin-left: 0; gap: 8px; }
+  .righthead .btn { font-size: 13px; padding-inline: 10px; }
+  .mobile-only { display: block; }
+  .btn, .back, .side, .period button, .dialoghead button { min-height: 44px; }
+  .layout { display: block; }
+  #site-menu {
+    display: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+    background: #0b1115;
+  }
+  #site-menu.mobile-open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+  #site-menu .side { border-left: 2px solid transparent; }
+  #site-menu .side.active,
+  #site-menu .side:hover { border-left-color: var(--green); }
+  .side-label, #site-menu .rule { grid-column: 1 / -1; }
+  #site-menu .rule { margin: 6px 0; }
+  .tools input, .tools select, .form input, .form select, .form textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .dialoghead button { min-width: 44px; }
+  dialog { max-height: calc(100dvh - 24px); }
+}
+
+@media (max-width: 740px) {
+  main { padding: 24px 16px; }
+  .hero { display: block; }
+  .badge { display: inline-block; margin-top: 14px; }
+  .market-controls {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0 24px;
+  }
+  .period button { flex: 1; font-size: 12px; }
+  .market-controls .notice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .market-controls .notice a[aria-label] {
+    min-width: 44px;
+    justify-content: center;
+    margin-left: 0;
+  }
+  .rightcol, .review-grid { grid-template-columns: minmax(0, 1fr); }
+  .rightcol .panel:last-child { grid-column: auto; }
+  .panelhead, .box, .review-card { padding: 16px; }
+  .panelhead .tiny { display: none; }
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px;
+  }
+  .tools input, .tools select { width: 100%; min-width: 0; }
+  .review-actions .btn { flex: 1 1 auto; }
+  .toast { inset-inline: 12px; bottom: 12px; max-width: none; }
+}
+
+@container (max-width: 790px) {
+  .leaderboard { display: block; min-width: 0; }
+  .leaderboard thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .leaderboard tbody { display: block; }
+  .leaderboard tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 16px;
+    gap: 8px 12px;
+    border-top: 1px solid var(--line);
+  }
+  .leaderboard td { min-width: 0; padding: 0; border: 0; }
+  .leaderboard td[colspan] { grid-column: 1 / -1; }
+  .leaderboard .rank {
+    grid-area: 1 / 2;
+    justify-self: end;
+    align-self: start;
+    line-height: 44px;
+  }
+  .repo-name { grid-area: 1 / 1 / 2 / -1; }
+  .repo-name .repo {
+    display: inline-block;
+    align-content: center;
+    min-height: 44px;
+    max-width: calc(100% - 32px);
+    overflow-wrap: anywhere;
+    font-size: 15px;
+  }
+  .repo-name .desc {
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .repo-category, .repo-language { display: flex; align-items: center; }
+  .repo-language { white-space: normal; overflow-wrap: anywhere; }
+  .repo-language .lang-dot { flex: 0 0 10px; }
+  .leaderboard .repo-stars, .leaderboard .repo-growth { padding-top: 8px; }
+  .repo-trend {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 36px;
+  }
+  .metric-label {
+    display: block;
+    color: var(--dim);
+    font: 11px ui-monospace, monospace;
+    margin-bottom: 4px;
+  }
+  .repo-trend .metric-label { margin-bottom: 0; }
+  .repo-stars, .repo-growth { font-size: 15px; }
+}
+
+@media (max-width: 400px) {
+  header { padding-inline: 12px; gap: 6px; }
+  .brand { font-size: 13px; letter-spacing: .025em; }
+  .brand .logo { width: 24px; height: 24px; margin-right: 5px; }
+  .brand .logo::after { top: 6px; right: 6px; }
+  .righthead { gap: 6px; }
+  .righthead .btn { font-size: 12px; padding-inline: 8px; }
+  main { padding-inline: 12px; }
+  .submit-detail { display: none; }
+}
+.google-login{width:100%;background:#f8faf9;color:#17211c;border-color:#f8faf9}.google-login span{font-weight:900;color:#4285f4}.auth-divider{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}.repo-detail-header{display:flex;justify-content:space-between;gap:22px;align-items:start;margin:12px 0 24px}.repo-detail-header h1{overflow-wrap:anywhere}.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px}.detail-main,.detail-aside{min-width:0}.detail-aside{display:block;overflow:visible;padding:0;border-right:1px solid var(--line)}.detail-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);margin:22px 0}.detail-metric{padding:15px;border-right:1px solid var(--line)}.detail-metric:last-child{border-right:0}.detail-metric strong{display:block;font:600 18px ui-monospace,monospace;margin-top:8px;overflow-wrap:anywhere}.detail-meta{display:grid;grid-template-columns:1fr;gap:14px}.detail-meta dt{font:10px ui-monospace,monospace;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}.detail-meta dd{margin:5px 0 0;overflow-wrap:anywhere}.detail-topics{display:flex;gap:7px;flex-wrap:wrap}.detail-readme{line-height:1.65;overflow-wrap:anywhere;color:#c5d4cc}.detail-readme h1,.detail-readme h2,.detail-readme h3{font-size:1.12rem;letter-spacing:normal;margin:1.5em 0 .6em;color:var(--white)}.detail-readme p{margin:.8em 0}.detail-readme a{color:var(--green)}.detail-readme pre{background:#080e0c;border:1px solid var(--line);padding:15px;overflow:auto}.detail-readme code{font-size:.86em}.detail-readme blockquote{border-left:3px solid var(--green);margin:1em 0;padding-left:1em;color:var(--dim)}.detail-readme table{min-width:0;display:block;overflow:auto}.related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.related-card{border:1px solid var(--line);padding:15px;min-width:0}.related-card h3{font-size:14px;overflow-wrap:anywhere}.related-card a{color:var(--white);text-decoration:none}.related-card a:hover{color:var(--green)}.detail-error{padding:25px}.detail-source{margin-top:12px}.repo-detail-header .btn{white-space:nowrap;text-decoration:none}.detail-description{font-size:16px;line-height:1.6;color:#b7c7be}@media(max-width:900px){.detail-grid{grid-template-columns:1fr}.detail-aside{order:-1}.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.repo-detail-header{flex-direction:column}.detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-metric:nth-child(2){border-right:0}.detail-metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.related-grid{grid-template-columns:1fr}}.repo-name-heading{display:flex;align-items:center;gap:4px;min-width:0}.repo-name-heading .repo{min-width:0;overflow-wrap:anywhere}.favorite-star{flex:0 0 auto;border:0;background:transparent;color:#f5ff00;font-size:22px;line-height:1;padding:3px 6px;cursor:pointer;vertical-align:middle}.favorite-star[aria-pressed="true"]{color:#f5ff00}.favorite-star:hover,.favorite-star:focus-visible{color:#f5ff00}.favorite-star:disabled{opacity:.5;cursor:wait}.favorite-action{display:flex;gap:8px;flex-wrap:wrap}.comment-item{padding:16px 0;border-bottom:1px solid var(--line)}.comment-item p{white-space:pre-wrap;overflow-wrap:anywhere}.comment-meta{display:flex;justify-content:space-between;gap:12px;align-items:center}.comment-compose textarea{width:100%;min-height:110px}.comment-compose{margin-bottom:22px}.comment-delete{font-size:12px;padding:6px 10px}.favorite-grid{margin-top:25px}.workspace-intro{margin-bottom:24px}
+.workspace-intro .sub{max-width:58ch}
+.workspace-guest{max-width:1000px;border-color:#315743;background:linear-gradient(125deg,#14231e,var(--panel) 72%)}
+.workspace-guest .copy,#workspace .copy,.workspace-form .copy{font-size:1rem;line-height:1.55;color:#adc0bd}
+.workspace-guest .btn{margin-top:12px}
+.workspace-benefits,.workspace-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.workspace-benefits{grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 8px}
+.workspace-benefits div{padding:14px;border:1px solid var(--line);border-radius:8px}
+.workspace-benefits h3{margin:0 0 6px;font-size:1rem}
+.workspace-benefits p{margin:0}
+.workspace-controls{padding:16px;display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.workspace-controls label{display:grid;gap:5px;flex:1;min-width:min(190px,100%);font-size:.9rem}
+.workspace-controls select{width:100%;min-height:44px}
+.workspace-card{min-width:0;padding:16px;display:flex;flex-direction:column;gap:13px}
+.workspace-card-title{display:flex;justify-content:space-between;align-items:start;gap:9px}
+.workspace-card-title h2{font-size:1.1rem;overflow-wrap:anywhere}
+.workspace-card-title .copy{margin:3px 0 0}
+.workspace-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:12px 0;border-block:1px solid var(--line)}
+.workspace-metrics dt{font-size:.86rem;color:#adc0bd;margin-bottom:5px}
+.workspace-metrics dd{margin:0;font-weight:700;font-size:.9rem}
+.workspace-positive{color:var(--green)}
+.workspace-note{margin:0;font-size:.95rem;line-height:1.45;overflow-wrap:anywhere}
+.workspace-note strong,.workspace-note span{display:block}
+.workspace-note span{white-space:pre-wrap;color:#adc0bd}
+.workspace-status{display:inline-block;padding:4px 8px;border-radius:6px;border:1px solid #3c5e52;color:#bef3d0;font-size:.85rem;overflow-wrap:anywhere}
+.workspace-tags,.workspace-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.workspace-actions{margin-top:auto}
+.workspace-form label,.workspace-form legend{font-size:.95rem}
+.workspace-form textarea{min-height:105px}
+.workspace-form fieldset{min-width:0;margin:0;padding:10px;border:1px solid var(--line);border-radius:6px}
+#workspace-membership{display:grid;gap:5px;max-height:180px;overflow:auto}
+.workspace-form .workspace-check{display:flex;align-items:center;gap:10px;min-height:35px;overflow-wrap:anywhere}
+.workspace-form .workspace-check input{width:17px;height:17px;min-height:0;accent-color:var(--green)}
+#workspace [hidden],.workspace-form [hidden]{display:none}
+.workspace-error{color:#ffacac;margin:0}
+@media (max-width:740px){
+  .workspace-benefits,.workspace-list{grid-template-columns:minmax(0,1fr)}
+  .workspace-benefits{gap:8px}
+  .workspace-controls{align-items:stretch}
+  .workspace-controls label{flex-basis:100%}
+}
+.alert-panel{margin-top:18px}.alert-panel .box{padding-block:16px}.alert-panel h2{font-size:1.15rem}.alert-panel ul{padding:0;margin:0;list-style:none}.alert-panel li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.alert-panel form{max-width:540px}.listing-alert-preference{border-block-start:1px solid var(--line);padding:14px 0}.listing-alert-preference h3,.listing-alert-preference p{margin:0 0 8px}.listing-alert-preference #listing-alert-status:empty{display:none}.alert-panel [hidden],#repository-alert-dialog [hidden]{display:none}
+.language-menu{grid-column:1 / -1;min-width:0}
+.language-menu .language-option{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.875rem;overflow-wrap:anywhere}
+.language-menu .language-count{font-size:.81rem;color:#a4b3ae}
+.language-menu details[hidden]{display:none}
+.language-menu summary{padding:12px;color:#a4b3ae;font-size:.875rem;cursor:pointer}
+.language-menu summary:hover{color:var(--green)}
+.language-menu .extra-languages{max-height:19rem;overflow-y:auto}
+@media (max-width:1080px){
+  .language-menu .language-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+  .language-menu summary{min-height:44px}
+}
+.catalogue-preview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;padding:12px clamp(12px,3vw,30px);border-bottom:1px solid var(--line);background:#101d18;color:var(--white);font-size:.94rem}
+.catalogue-preview strong{margin-right:.35rem}
+.catalogue-preview[hidden],#editors-pick[hidden]{display:none}
+.detail-sign-in-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:14px}
+.cat-Images{background:#42273c;color:#ffc6ef}.cat-Video{background:#452829;color:#ffbcb2}.cat-Audio-Music{background:#3a2852;color:#e2c6ff}.cat-Automation{background:#193b2c;color:#a3efc0}.cat-Infrastructure{background:#183c4b;color:#a9e1ff}.cat-Documents-Productivity{background:#433421;color:#ffdea7}.cat-Security-Privacy{background:#3d321e;color:#f8d58f}
+.catalogue-category-button{display:flex;align-items:center;gap:.55rem;min-width:0}
+.catalogue-category-button span:last-child{overflow-wrap:anywhere}
+.catalogue-category-button .category-icon{flex:0 0 1rem;text-align:center}
+.compare-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.compare-add{font-size:.76rem;padding:4px 8px;margin-top:7px}.compare-add[aria-pressed=true]{border-color:var(--green);color:var(--green)}.compare-search{max-width:520px;margin:20px 0}.compare-results{display:grid;gap:6px;max-height:230px;overflow:auto}.compare-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line)}.compare-result span{overflow-wrap:anywhere}.compare-table{width:100%;min-width:650px;table-layout:fixed}.compare-table th,.compare-table td{vertical-align:top;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:14px;border-bottom:1px solid var(--line)}.compare-table th:first-child{width:150px;color:var(--dim)}.compare-table th a{color:var(--green)}.compare-table td{color:var(--white)}.compare-table .btn{margin-top:8px}.compare-summary{margin:16px 0}.compare-empty{padding:25px}.compare-notice{margin-top:14px}@media(max-width:700px){.compare-table th:first-child{width:115px}.compare-table{min-width:600px}}
+</style></head><body><header><div class="brand"><span class="logo" aria-hidden="true"></span>REPO <span>EXCHANGE</span></div><nav class="nav" aria-label="Primary"><button class="active" data-view="market" aria-current="page">Market</button><button data-view="trending">Trending</button><button data-view="collections">Collections</button><button data-view="compare">Compare <span data-compare-count></span></button><button data-view="workspace">My Workspace</button><button data-view="methodology">Methodology</button></nav><div class="righthead"><button class="btn" id="account-button" type="button">Sign in</button>
+  <button class="btn" data-view="admin" hidden>Review queue</button>
+  <button class="btn mobile-only" id="menu-toggle" aria-controls="site-menu" aria-expanded="false">Menu</button>
+  <button class="btn primary" data-submit aria-label="Submit a repository">+ Submit<span class="submit-detail"> a repo</span></button>
+</div></header><div id="ticker" class="ticker">GITHUB SNAPSHOT <b>●</b> Loading market data…</div>
+<div class="catalogue-preview" id="catalogue-preview" hidden>
+  <p><strong>Guest preview</strong> <span id="catalogue-preview-limit"></span> by total GitHub stars in each category.</p>
+  <button class="btn primary" id="catalogue-sign-in" type="button">Sign in to view all repositories</button>
+</div>
+<div class="layout"><aside id="site-menu"><div class="label side-label">Discover</div><button class="side active" data-view="market" aria-current="page">◈ &nbsp; Market overview</button><button class="side" data-view="trending">↗ &nbsp; Trending</button><button class="side" data-view="editors">☆ &nbsp; Editor’s picks</button><button class="side" data-view="new-listings">✧ &nbsp; New listings</button><button class="side" data-view="compare">⇄ &nbsp; Compare <span data-compare-count></span></button><button class="side" data-view="workspace">☆ &nbsp; My Workspace</button><button class="side" data-view="admin" hidden>▤ &nbsp; Review queue</button>
+<button class="side mobile-only" data-view="collections">Collections</button>
+<button class="side mobile-only" data-view="methodology">Methodology</button>
+<div class="rule"></div><div class="label side-label">Categories</div><!-- catalogue-category-buttons --><div class="rule"></div>
+<div class="language-menu" id="language-menu" role="group" aria-labelledby="language-menu-label">
+  <div class="label side-label" id="language-menu-label">Languages</div>
+  <button class="side language-option" type="button" data-language="">All languages</button>
+  <div class="language-options" id="popular-languages"></div>
+  <details id="more-languages" hidden>
+    <summary>More languages</summary>
+    <div class="language-options extra-languages" id="extra-languages"></div>
+  </details>
+</div></aside><main><section id="market"><div class="hero"><div><div class="eyebrow">● &nbsp; OPEN SOURCE, IN MOTION</div><h1 tabindex="-1">Track what’s gaining momentum.</h1><p class="sub">A curated view of the projects moving open source forward.</p></div><button class="btn" type="button" data-view="workspace">My Workspace</button></div><div class="market-controls"><div class="period" role="group" aria-label="Star growth period"><button data-period="24" aria-label="24 hours" aria-pressed="false">24H</button><button data-period="7" class="active" aria-label="7 days" aria-pressed="true">7D</button><button data-period="30" aria-label="30 days" aria-pressed="false">30D</button></div><span class="notice">Star growth, not financial data. <a href="#" data-view="methodology" aria-label="Read methodology">ⓘ</a></span></div><div class="content"><div class="panel"><div class="panelhead"><h2>▥ &nbsp; Repository leaderboard</h2><span class="tiny" id="leader-note">Top repositories by GitHub star growth</span></div><div class="tools"><label class="sr" for="search">Search</label><input id="search" type="search" placeholder="Search repos or languages…"><label class="sr" for="category">Category</label><select id="category"><option>All categories</option><!-- catalogue-category-options --></select></div><div class="tablewrap"><table class="leaderboard" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" aria-label="Rank">#</th><th scope="col" role="columnheader">REPOSITORY</th><th scope="col" role="columnheader">CATEGORY</th><th scope="col" role="columnheader">LANGUAGE</th><th scope="col" role="columnheader" aria-label="Total stars">TOTAL ★</th><th scope="col" role="columnheader" id="growthhead">7D ★</th><th scope="col" role="columnheader" id="trendhead">7D TREND</th></tr></thead><tbody id="rows" role="rowgroup"><tr role="row"><td role="cell" colspan="7">Loading…</td></tr></tbody></table></div><div class="tiny" style="padding:15px 20px">Growth requires historical snapshots · unranked rows sorted by total stars</div></div><div class="rightcol"><div class="panel"><div class="panelhead"><h2>↗ &nbsp; Star growth</h2><span class="tiny" id="chart-repo-count"></span></div><div class="box"><div id="market-chart" class="market-chart"><p class="notice">Collecting snapshots for the chart.</p></div><p class="notice" id="chart-note">The chart compares the same repositories across the dates shown.</p></div></div><div class="panel editors-panel" id="editors-pick" hidden><div class="panelhead"><h2>▤ &nbsp; Editor’s pick</h2><span style="color:var(--yellow)">★</span></div><div class="box" id="market-editors-pick"></div></div><div class="panel submit-panel"><div class="box"><h2 style="font-size:18px">◉ &nbsp; List your repository</h2><p class="copy">Get your open-source project featured on REPO EXCHANGE and help more developers discover it.</p><form id="inline-submit" class="form"><label class="sr" for="inline-url">GitHub repository URL</label><input type="url" id="inline-url" placeholder="https://github.com/your-org/your-repo" required><label>Category<select id="inline-category"><!-- catalogue-category-options --></select></label><div id="inline-error" role="alert" style="color:#ffacac"></div><button class="btn primary" type="submit">Submit for review</button><p class="notice">ⓘ &nbsp; Public repositories are reviewed before listing.</p></form></div></div></div></div><div class="foot">REPO EXCHANGE / PUBLIC CATALOGUE / GITHUB SNAPSHOTS</div></section><section id="trending" class="hidden"><div class="eyebrow">↗ &nbsp; MARKET MOVERS</div><h1 tabindex="-1">Trending repositories.</h1><p class="sub">Explore the repositories gaining GitHub stars across your selected period.</p><div class="market-controls"><div class="period" role="group" aria-label="Star growth period"><button data-period="24" aria-label="24 hours" aria-pressed="false">24H</button><button data-period="7" class="active" aria-label="7 days" aria-pressed="true">7D</button><button data-period="30" aria-label="30 days" aria-pressed="false">30D</button></div><span class="notice">Ranked by recorded star growth. <a href="#" data-view="methodology">How it works ⓘ</a></span></div><div class="panel"><div class="panelhead"><h2>↗ &nbsp; Trending leaderboard</h2><span class="tiny">GITHUB STARS</span></div><div class="tools"><label class="sr" for="trending-search">Search trending repositories</label><input id="trending-search" type="search" placeholder="Search trending repositories..."><label class="sr" for="trending-category">Filter trending by category</label><select id="trending-category"><option>All categories</option><!-- catalogue-category-options --></select></div><div class="tablewrap"><table class="leaderboard" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" aria-label="Rank">#</th><th scope="col" role="columnheader">REPOSITORY</th><th scope="col" role="columnheader">CATEGORY</th><th scope="col" role="columnheader">LANGUAGE</th><th scope="col" role="columnheader" aria-label="Total stars">TOTAL ★</th><th scope="col" role="columnheader" id="trending-growthhead">7D ★</th><th scope="col" role="columnheader" id="trending-trendhead">7D TREND</th></tr></thead><tbody id="trending-rows" role="rowgroup"><tr role="row"><td role="cell" colspan="7">Loading…</td></tr></tbody></table></div><div class="notice" style="padding:16px 20px">Repositories without enough history are unranked and shown after ranked entries.</div></div></section><section id="editors" class="hidden"><div class="eyebrow">✦ &nbsp; HANDPICKED PROJECTS</div><h1 tabindex="-1">Editor’s picks.</h1><p class="sub">A small selection of useful projects from the catalogue, chosen for the problems they solve.</p><div class="review-grid" id="editors-list"></div><p class="notice" style="margin-top:20px">These are editorial starting points, not paid placements. Check each project’s documentation and license before adopting it.</p></section><section id="new-listings" class="hidden"><div class="eyebrow">✧ &nbsp; RECENTLY ADDED</div><h1 tabindex="-1">New listings.</h1><p class="sub">Repositories ordered by when they were first added to this catalogue.</p><div class="panel" style="margin-top:25px"><div class="panelhead"><h2>Recently listed</h2><span class="tiny">CATALOGUE ADDITIONS</span></div><div id="new-list" class="review-grid" style="padding:20px;margin:0"></div></div></section><section id="workspace" class="hidden">
+  <div class="workspace-intro">
+    <h1 tabindex="-1">My Workspace</h1>
+    <p class="sub">Save the open-source projects you want to revisit and track their progress in one place.</p>
+  </div>
+  <div id="workspace-guest" class="panel box workspace-guest">
+    <h2>Build your personal open-source toolkit</h2>
+    <div class="workspace-benefits">
+      <div><h3>Watchlist</h3><p class="copy">Save repositories and see their weekly star growth and latest code activity.</p></div>
+      <div><h3>Personal collections</h3><p class="copy">Group projects by topic, workflow, or what you want to try next.</p></div>
+      <div><h3>Private notes and status</h3><p class="copy">Remember why you saved a project and mark it To try, Testing, or Using.</p></div>
+    </div>
+    <button id="workspace-sign-in" class="btn primary" type="button">Create a free account or sign in</button>
+  </div>
+  <div id="workspace-member" hidden>
+    <div id="workspace-controls" class="panel workspace-controls" hidden>
+      <label for="workspace-collection">Watchlist and collections
+        <select id="workspace-collection"></select>
+      </label>
+      <button id="workspace-new" class="btn primary" type="button">New collection</button>
+      <button id="workspace-rename" class="btn" type="button" hidden>Rename</button>
+      <button id="workspace-delete" class="btn" type="button" hidden>Delete collection</button>
+    </div>
+    <p id="workspace-error" class="workspace-error" role="alert"></p>
+    <button id="workspace-refresh" class="btn" type="button" hidden>Try again</button>
+    <div id="workspace-list" class="workspace-list" aria-live="polite"></div>
+    <section class="panel alert-panel" aria-labelledby="repository-alerts-title">
+      <div class="box">
+        <h2 id="repository-alerts-title">Repository email alerts</h2>
+        <p id="repository-alert-status" class="copy" role="status"></p>
+        <div class="listing-alert-preference">
+          <h3>New repository listings</h3>
+          <p class="copy" id="listing-alert-description">Get one daily email when new repositories are added to Repo Exchange.</p>
+          <button class="btn" id="listing-alert-toggle" type="button" aria-describedby="listing-alert-description" disabled>Turn on new listing emails</button>
+          <p class="copy" id="listing-alert-status" role="status"></p>
+        </div>
+        <ul id="repository-alert-list"></ul>
+      </div>
+    </section>
+    <section class="panel alert-panel" id="resend-provider" aria-labelledby="resend-provider-title" hidden>
+      <div class="box">
+        <h2 id="resend-provider-title">Resend email setup</h2>
+        <p id="resend-provider-status" class="copy" role="status"></p>
+        <form id="resend-provider-form" class="form" hidden>
+          <p class="copy">Use a Resend key with Sending access for repoexchange.web.id. The test goes to your signed-in email address.</p>
+          <label for="resend-api-key">Resend API key<input id="resend-api-key" type="password" autocomplete="off" maxlength="204" required></label>
+          <div><button id="resend-connect" class="btn primary" type="submit">Connect and send test</button></div>
+        </form>
+      </div>
+    </section>
+  </div>
+</section>
+<section id="compare" class="hidden"><div class="eyebrow">⇄ &nbsp; SIDE-BY-SIDE</div><h1 tabindex="-1">Compare repositories.</h1><p class="sub">Choose up to four projects to compare their catalogue details and GitHub star growth.</p><div class="compare-search form"><label for="compare-search">Find a repository</label><input type="search" id="compare-search" placeholder="Search by name or description" autocomplete="off"><div id="compare-results" class="compare-results" aria-live="polite"></div></div><div class="compare-toolbar"><strong id="compare-count" aria-live="polite"></strong><button class="btn" type="button" id="compare-clear">Clear selection</button><button class="btn" type="button" data-view="market">Browse catalogue</button></div><div id="compare-content" class="panel compare-summary" aria-live="polite"></div><p class="notice compare-notice">Star growth uses recorded snapshots; a dash means there is not enough history. Repository information is updated from GitHub.</p></section><section id="repository" class="hidden"><a class="back" href="/">← Back to market</a><div id="repository-detail" aria-live="polite"><p class="notice">Loading repository details…</p></div></section><section id="admin" class="hidden"><button class="back" data-view="market">← Back to market</button><div class="eyebrow">OWNER REVIEW WORKSPACE</div><h1 tabindex="-1">Submission review.</h1><p class="sub">Review, categorize, and decide what makes the catalogue.</p><div class="panel" style="margin-top:25px"><div class="box notice">This preview is private to the site owner. Submissions and decisions are saved in Neon. Each submission is reviewed first. Approved projects appear here for your final publishing decision. Rejected submissions remain visible with the reason for the decision.</div></div><div class="tools" style="padding-left:0"><select id="statusfilter"><option value="all">All submissions</option><option value="pending">Pending</option><option value="approved">Approved · ready to publish</option><option value="rejected">Rejected</option><option value="published">Published</option></select><button class="btn" id="refresh">↻ Refresh GitHub data</button></div><div id="review-list" class="review-grid"></div></section><section id="collections" class="hidden"><button class="back" data-view="market">← Back to market</button><div class="eyebrow">CURATED FOR DISCOVERY</div><h1 tabindex="-1">Explore collections.</h1><p class="sub">Browse open-source projects by what they do.</p><div id="collections-list" class="review-grid"></div></section><section id="methodology" class="hidden"><button class="back" data-view="market">← Back to market</button><div class="eyebrow">BEHIND THE NUMBERS</div><h1 tabindex="-1">How the market works.</h1><div class="panel"><div class="box"><h2>Trending is measured in stars gained.</h2><p class="copy">Growth compares the latest star count with a prior snapshot, using a maximum age tolerance of 6 hours for 24H, 2 days for 7D, and 4 days for 30D. A dash means there isn’t enough history.</p><h2 style="margin-top:25px">How the star growth chart works</h2><p class="copy">The chart shows the net change since the first date shown. It includes repositories with daily snapshots on both the first and last dates, and plots only dates with snapshots for that same group. New listings join once they have enough history for the selected period.</p><h2 style="margin-top:25px">Selection has a human element.</h2><p class="copy">Submissions are checked for public accessibility and reviewed before being listed. The starter selection is a starting point, not an exhaustive ranking.</p></div></div></section></main></div><dialog id="dialog" aria-labelledby="submit-title"><div class="dialoghead"><div><div class="eyebrow">COMMUNITY LISTINGS</div><h2 id="submit-title" style="margin-top:6px">Submit a repository</h2></div><button id="close" aria-label="Close">×</button></div><div class="box"><p class="copy" style="margin-top:0">Know a project worth sharing? Send it to the review queue.</p><form id="submitform" class="form"><label>GitHub repository URL<input type="url" id="url" placeholder="https://github.com/owner/repository" required></label><label>Suggested category<select id="suggest-category"><!-- catalogue-category-options --></select></label><label>Why should we feature it? (optional)<textarea id="note" maxlength="300" rows="3"></textarea></label><p class="notice">Public, non-archived repositories are reviewed before listing.</p><div id="formerror" role="alert" style="color:#ffacac"></div><button class="btn primary" type="submit">Send for review →</button></form></div></dialog><dialog id="repository-alert-dialog" aria-labelledby="repository-alert-title">
+  <div class="dialoghead"><h2 id="repository-alert-title">Email alerts</h2><button type="button" data-workspace-close aria-label="Close">×</button></div>
+  <form class="box form workspace-form" id="repository-alert-form">
+    <p id="repository-alert-repo" class="repo"></p>
+    <p id="repository-alert-email" class="copy"></p>
+    <fieldset id="repository-alert-fields">
+      <legend>Notify me after a catalogue refresh</legend>
+      <label class="workspace-check"><input type="checkbox" id="repository-alert-releases"> <span>New GitHub releases</span></label>
+      <label for="repository-alert-target">GitHub star target (optional)
+        <input type="number" id="repository-alert-target" min="1" step="1" max="2147483647" inputmode="numeric" placeholder="e.g. 10000">
+      </label>
+    </fieldset>
+    <p id="repository-alert-error" class="workspace-error" role="alert"></p>
+    <div class="workspace-actions">
+      <button class="btn primary" id="repository-alert-save" type="submit">Save email alerts</button>
+      <button class="btn" id="repository-alert-clear" type="button" hidden>Turn off alerts</button>
+      <button class="btn" type="button" data-workspace-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="workspace-collection-dialog" aria-labelledby="workspace-collection-title">
+  <div class="dialoghead"><h2 id="workspace-collection-title">New collection</h2><button type="button" data-workspace-close aria-label="Close">×</button></div>
+  <form class="box form workspace-form" id="workspace-collection-form">
+    <label for="workspace-collection-name">Collection name
+      <input id="workspace-collection-name" maxlength="60" placeholder="e.g. Python tools to try" required>
+    </label>
+    <p id="workspace-collection-error" class="workspace-error" role="alert"></p>
+    <div class="workspace-actions"><button class="btn primary" type="submit">Save collection</button><button class="btn" type="button" data-workspace-close>Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="workspace-delete-dialog" aria-labelledby="workspace-delete-title">
+  <div class="dialoghead"><h2 id="workspace-delete-title">Delete collection</h2><button type="button" data-workspace-close aria-label="Close">×</button></div>
+  <form class="box form workspace-form" id="workspace-delete-form">
+    <p class="copy">Delete <strong id="workspace-delete-name"></strong>? Your notes and watchlist entries will still be available.</p>
+    <p id="workspace-delete-error" class="workspace-error" role="alert"></p>
+    <div class="workspace-actions"><button class="btn" type="button" data-workspace-close autofocus>Cancel</button><button class="btn primary" type="submit">Delete collection</button></div>
+  </form>
+</dialog>
+<dialog id="workspace-repo-dialog" aria-labelledby="workspace-repo-title">
+  <div class="dialoghead"><h2 id="workspace-repo-title">Private repository details</h2><button type="button" data-workspace-close aria-label="Close">×</button></div>
+  <form class="box form workspace-form" id="workspace-repo-form">
+    <p id="workspace-repo-name" class="repo"></p>
+    <label for="workspace-repo-status">Status
+      <select id="workspace-repo-status"><option value="">No status</option><option value="to_try">To try</option><option value="testing">Testing</option><option value="using">Using</option></select>
+    </label>
+    <label for="workspace-repo-note">Private note
+      <textarea id="workspace-repo-note" maxlength="1000" placeholder="What made this repository worth saving?"></textarea>
+    </label>
+    <fieldset><legend>Personal collections</legend><div id="workspace-membership"></div></fieldset>
+    <p id="workspace-repo-error" class="workspace-error" role="alert"></p>
+    <div class="workspace-actions"><button class="btn primary" type="submit">Save details</button><button class="btn" type="button" data-workspace-close>Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="login-dialog" aria-labelledby="login-title"><div class="dialoghead"><div><div class="eyebrow">ACCOUNT ACCESS</div><h2 id="login-title" style="margin-top:6px">Create an account or sign in</h2></div><button id="login-close" aria-label="Close">×</button></div><div class="box form"><p class="copy">Save repositories, organise your collections, and track what you want to try.</p><button class="btn google-login" type="button" id="google-sign-in"><span aria-hidden="true">G</span> &nbsp; Continue with Google</button><div class="auth-divider"><span>or use email</span></div><p class="notice">We’ll email you a one-time sign-in code.</p><label>Email address<input id="login-email" type="email" autocomplete="email" required></label><button class="btn" type="button" id="send-code">Send sign-in code</button><div id="otp-section" hidden><label>Sign-in code<input id="login-code" type="text" autocomplete="one-time-code" inputmode="numeric"></label><button class="btn primary" type="button" id="verify-code">Verify and sign in</button></div><p id="auth-status" class="notice" role="status"></p><p id="auth-error" role="alert" style="color:#ffacac"></p></div></dialog><div id="toast" class="toast hidden" role="status"></div><script src="/assets/auth.js?v=4"></script><!-- member-workspace-script -->
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let repos=[],period='7',submissions=[];const categories=/* catalogue-categories */[];
+async function api(url,options={}){const token=await window.getNeonToken?.();const headers=new Headers(options.headers||{});if(token)headers.set('Authorization','Bearer '+token);let r=await fetch(url,{...options,headers}),d=await r.json();if(!r.ok){
+  const error = new Error(d.error || 'Request failed');
+  error.status = r.status;
+  throw error;
+}return d}function toast(s){let e=$('#toast');e.textContent=s;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),4000)}
+const siteMenu = $('#site-menu');
+const menuToggle = $('#menu-toggle');
+const mobileNavigation = matchMedia('(max-width: 1080px)');
+
+function setMenuOpen(open) {
+  siteMenu.classList.toggle('mobile-open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+}
+
+menuToggle.onclick = () => {
+  const open = menuToggle.getAttribute('aria-expanded') === 'true';
+  setMenuOpen(!open);
+  if (!open) siteMenu.querySelector('.side').focus();
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('#dialog').open && mobileNavigation.matches && siteMenu.classList.contains('mobile-open')) {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
+
+mobileNavigation.addEventListener('change', () => setMenuOpen(false));
+
+let marketLanguage = '';
+
+function languageKey(value) {
+  return String(value ?? '').trim().toLowerCase();
+}
+
+function catalogueLanguages(repositories) {
+  const languages = new Map();
+  for (const repo of repositories) {
+    const name = String(repo.language ?? '').trim();
+    if (!name) continue;
+    const key = languageKey(name);
+    const entry = languages.get(key);
+    if (entry) entry.count++;
+    else languages.set(key, { name, count: 1 });
+  }
+  return [...languages.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+function renderLanguageMenu() {
+  const labels = catalogueLanguages(repos);
+  const buttons = labels.map(({ name, count }) =>
+    '<button type="button" class="side language-option" data-language="' + esc(name) + '"><span>' +
+    esc(name) + '</span><span class="language-count" aria-hidden="true">' + count.toLocaleString() + '</span></button>'
+  );
+  $('#popular-languages').innerHTML = buttons.slice(0, 8).join('');
+  $('#extra-languages').innerHTML = buttons.slice(8).join('');
+  $('#more-languages').hidden = buttons.length <= 8;
+  syncLanguageMenu();
+}
+
+function syncLanguageMenu() {
+  const key = languageKey(marketLanguage);
+  for (const button of $$('#language-menu [data-language]')) {
+    const selected = key !== '' && key === languageKey(button.dataset.language);
+    button.classList.toggle('active', selected);
+    if (selected) {
+      button.setAttribute('aria-current', 'true');
+      const details = button.closest('details');
+      if (details) details.open = true;
+    } else {
+      button.removeAttribute('aria-current');
+    }
+  }
+  $('#leader-note').textContent = key ? marketLanguage + ' · GitHub star growth' : 'Top repositories by GitHub star growth';
+}
+
+function browseLanguage(language) {
+  $('#search').value = '';
+  $('#category').value = 'All categories';
+  view('market', { language });
+}
+
+function view(v, { history = true, language = '' } = {}) {
+  const params = new URLSearchParams(location.search);
+  const newListingsURL = params.get('view') === 'new-listings';
+  const languageURL = params.has('language');
+  marketLanguage = v === 'market' ? language : '';
+  if (history && marketLanguage) {
+    const url = '/?' + new URLSearchParams({language: marketLanguage});
+    if (location.pathname + location.search !== url) window.history.pushState({view:v}, '', url);
+  } else if (history && v === 'new-listings' && !newListingsURL) {
+    window.history.pushState({view:v}, '', '/?view=new-listings');
+  } else if (history && v === 'compare' && (location.pathname !== '/' || params.get('view') !== 'compare')) {
+    window.history.pushState({view:v}, '', '/?view=compare');
+  } else if (history && v === 'workspace' && location.pathname !== '/workspace') {
+    window.history.pushState({view:v}, '', '/workspace');
+  } else if (history && v !== 'repository' && v !== 'workspace' &&
+             (location.pathname.startsWith('/repo/') || location.pathname === '/workspace' ||
+               (newListingsURL && v !== 'new-listings') || (params.get('view') === 'compare' && v !== 'compare') || languageURL)) {
+    window.history.pushState({view:v}, '', '/');
+  }
+  const focusHeading = mobileNavigation.matches && siteMenu.classList.contains('mobile-open');
+  setMenuOpen(false);
+  for (const id of ['market', 'trending', 'editors', 'new-listings', 'workspace', 'compare', 'repository', 'admin', 'collections', 'methodology']) {
+    $('#' + id).classList.toggle('hidden', id !== v);
+  }
+  $$('#site-menu [data-view], .nav [data-view]').forEach(button => {
+    const selected = button.dataset.view === v && !marketLanguage;
+    button.classList.toggle('active', selected);
+    if (selected) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  $$('#site-menu [data-category]').forEach(button => {
+    button.classList.remove('active');
+    button.removeAttribute('aria-current');
+  });
+  if (v === 'admin') loadReviews();
+  if (v === 'workspace') loadWorkspace();
+  if (v === 'compare') renderCompare();
+  syncLanguageMenu();
+  if (v === 'market' && repos.length) render();
+  if (focusHeading) $('#' + v + ' h1')?.focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+const compareNames = [];
+try { const saved = JSON.parse(sessionStorage.getItem('repo-exchange-compare') || '[]'); if (Array.isArray(saved)) compareNames.push(...saved.filter(n => typeof n === 'string' && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(n)).map(n => n.toLowerCase()).slice(0,4)); } catch {}
+function saveCompare() { try { sessionStorage.setItem('repo-exchange-compare', JSON.stringify(compareNames)); } catch {} }
+function syncCompareButtons(){
+  for (const button of $$('[data-compare-repo]')) { const active = compareNames.includes(button.dataset.compareRepo.toLowerCase()); button.setAttribute('aria-pressed',String(active)); button.textContent = active ? '✓ Selected for comparison' : '+ Compare'; }
+  for (const count of $$('[data-compare-count]')) count.textContent = compareNames.length ? '('+compareNames.length+')' : '';
+}
+function toggleCompare(name){
+  const key=String(name).toLowerCase(); const index=compareNames.indexOf(key);
+  if(index>=0) compareNames.splice(index,1); else { if(compareNames.length>=4){toast('Choose up to four repositories. Remove one to add another.');return} compareNames.push(key); }
+  saveCompare(); syncCompareButtons(); renderCompare();
+  toast(index>=0?'Removed from comparison.':'Added to comparison.');
+}
+function renderCompare(){
+  const section=$('#compare'); if(!section)return;
+  const available = new Map(repos.map(r=>[r.full_name.toLowerCase(),r]));
+  const selected=compareNames.map(n=>available.get(n)).filter(Boolean);
+  $('#compare-count').textContent=selected.length+' of 4 selected';
+  $('#compare-clear').disabled=compareNames.length===0;
+  const query=$('#compare-search').value.trim().toLowerCase();
+  const found=query ? repos.filter(r=>[r.full_name,r.description].some(v=>String(v||'').toLowerCase().includes(query))).slice(0,10) : [];
+  $('#compare-results').innerHTML=query ? (found.map(r=>`<div class="compare-result"><span>${esc(r.full_name)}</span><button class="btn compare-add" type="button" data-compare-repo="${esc(r.full_name)}"></button></div>`).join('') || '<p class="notice">No matching repositories in your catalogue view.</p>') : '';
+  const missing=compareNames.length-selected.length;
+  if(!selected.length){$('#compare-content').innerHTML='<div class="compare-empty"><h2>Select repositories to compare</h2><p class="copy">Search above, or use Compare next to a repository in the catalogue.</p>'+(missing?'<p class="notice">Some saved selections are outside your current catalogue view. Sign in to view the full catalogue.</p>':'')+'</div>';syncCompareButtons();return;}
+  const delta=(r,days)=>{const b=r['base'+days];if(b==null)return '—';const d=Number(r.stars)-Number(b);return (d>0?'+':'')+d.toLocaleString()};
+  const metrics=[['Description',r=>r.description||'No description provided.'],['Category',r=>r.category||'—'],['Language',r=>r.language||'—'],['License',r=>r.license==='NOASSERTION'?'See project license':r.license||'Not specified'],['Total stars',r=>Number(r.stars).toLocaleString()],['24-hour growth',r=>delta(r,'24')],['7-day growth',r=>delta(r,'7')],['30-day growth',r=>delta(r,'30')],['Latest code activity',r=>displayDate(r.pushed_at)],['Stars updated',r=>displayDate(r.refreshed_at)]];
+  $('#compare-content').innerHTML=(missing?'<p class="notice" style="padding:15px">Some saved selections are outside your current catalogue view. Sign in to view the full catalogue.</p>':'')+'<div class="tablewrap"><table class="compare-table"><thead><tr><th scope="col">Repository</th>'+selected.map(r=>`<th scope="col"><a href="${repoPath(r.full_name)}">${esc(r.full_name)}</a><br><button class="btn compare-add" type="button" data-compare-repo="${esc(r.full_name)}"></button></th>`).join('')+'</tr></thead><tbody>'+metrics.map(([label,value])=>'<tr><th scope="row">'+esc(label)+'</th>'+selected.map(r=>'<td>'+esc(value(r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  syncCompareButtons();
+}
+document.addEventListener('click',event=>{const button=event.target.closest('[data-compare-repo]');if(button)toggleCompare(button.dataset.compareRepo)});
+$('#compare-search').addEventListener('input',renderCompare);
+$('#compare-clear').addEventListener('click',()=>{compareNames.length=0;saveCompare();renderCompare();syncCompareButtons()});
+function repoPath(name){return '/repo/'+String(name).split('/').map(encodeURIComponent).join('/')}function safeExternal(value,githubOnly=false){try{let u=new URL(value);if(!['http:','https:'].includes(u.protocol)||(githubOnly&&u.hostname.toLowerCase()!=='github.com'))return '';return u.href}catch{return ''}}function displayDate(value){if(!value)return 'Not available';let d=new Date(value);return Number.isNaN(d.getTime())?'Not available':d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}function relatedCards(items,empty){if(!items?.length)return `<p class="notice">${esc(empty)}</p>`;return `<div class="related-grid">${items.map(x=>`<article class="related-card"><h3><a href="${repoPath(x.full_name)}">${esc(x.full_name)} →</a></h3><p class="copy">${esc(x.description||'No description provided.')}</p><span class="tiny">${Number(x.stars).toLocaleString()} ★ · ${esc(x.language||x.category)}</span></article>`).join('')}</div>`}async function loadRepository(name){const request=++repositoryRequest;currentCommunityRepo='';const el=$('#repository-detail');el.innerHTML='<p class="notice">Loading repository details…</p>';try{const data=await api('/api/repository?name='+encodeURIComponent(name));if(request!==repositoryRequest)return;const r=data.repository,d=data.details||{},owner=r.full_name.split('/')[0];const gh='https://github.com/'+r.full_name.split('/').map(encodeURIComponent).join('/');const homepage=safeExternal(d.homepage);const releaseUrl=safeExternal(data.release?.html_url,true);const license=d.license_name||r.license||'Not specified';const safeReadme=data.readme_html||'';el.innerHTML=`<div class="eyebrow">${esc(r.category)} / REPOSITORY DETAILS</div><div class="repo-detail-header"><div><h1 tabindex="-1">${esc(r.full_name)}</h1><p class="detail-description">${esc(d.description||r.description||'No description provided.')}</p></div><div class="favorite-action"><button class="btn" id="favorite-toggle" type="button" disabled>☆ Favorite</button><button class="btn" type="button" data-compare-repo="${esc(r.full_name)}">Add to compare</button><button class="btn" type="button" data-alerts-repo="${esc(r.full_name)}">Email alerts</button><a class="btn primary" href="${esc(gh)}" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></div></div><div class="detail-metrics"><div class="detail-metric"><span class="label">Stars</span><strong>${Number(r.stars).toLocaleString()}</strong></div><div class="detail-metric"><span class="label">Forks</span><strong>${d.forks==null?'—':Number(d.forks).toLocaleString()}</strong></div><div class="detail-metric"><span class="label">Open issues &amp; PRs</span><strong>${d.open_issues_and_prs==null?'—':Number(d.open_issues_and_prs).toLocaleString()}</strong></div><div class="detail-metric"><span class="label">Language</span><strong>${esc(r.language||'—')}</strong></div></div><div class="detail-grid"><div class="detail-main"><section class="panel"><div class="panelhead"><h2>About this project</h2><span class="tiny">GITHUB README</span></div><div class="box"><div class="detail-readme">${safeReadme||'<p class="notice">The README is unavailable right now. You can read it on GitHub.</p>'}</div><p class="notice detail-source">${data.readme_truncated?'Showing an excerpt of the README. ':''}<a class="inline-link" href="${esc(gh)}" target="_blank" rel="noopener noreferrer">Open the complete README on GitHub ↗</a></p></div></section><section class="panel"><div class="panelhead"><h2>Community comments</h2><span class="tiny">PUBLIC DISCUSSION</span></div><div class="box"><div id="comment-entry"></div><div id="comments-list" aria-live="polite"><p class="notice">Loading comments…</p></div></div></section><section class="panel"><div class="panelhead"><h2>More from ${esc(owner)}</h2><span class="tiny">IN THIS CATALOGUE</span></div><div class="box">${relatedCards(data.same_publisher,'No other repositories from this publisher are listed yet.')}</div></section><section class="panel"><div class="panelhead"><h2>Related repositories</h2><span class="tiny">SAME CATEGORY</span></div><div class="box">${relatedCards(data.related,'No related repositories are listed yet.')}</div></section></div><aside class="detail-aside panel"><div class="panelhead"><h2>Project information</h2></div><div class="box"><dl class="detail-meta"><div><dt>Publisher</dt><dd><a class="inline-link" target="_blank" rel="noopener noreferrer" href="https://github.com/${encodeURIComponent(owner)}">${esc(owner)} ↗</a></dd></div><div><dt>License</dt><dd>${esc(license==='NOASSERTION'?'See project license':license)}</dd></div><div><dt>Created</dt><dd>${esc(displayDate(d.created_at))}</dd></div><div><dt>Latest code activity</dt><dd>${esc(displayDate(d.pushed_at||r.pushed_at))}</dd></div><div><dt>Latest release</dt><dd>${data.release?(releaseUrl?`<a class="inline-link" href="${esc(releaseUrl)}" target="_blank" rel="noopener noreferrer">${esc(data.release.name||data.release.tag||'Release')} ↗</a>`:esc(data.release.name||data.release.tag||'Release')):'Not available'}</dd></div>${homepage?`<div><dt>Website</dt><dd><a class="inline-link" href="${esc(homepage)}" target="_blank" rel="noopener noreferrer nofollow">Visit website ↗</a></dd></div>`:''}<div><dt>Topics</dt><dd><div class="detail-topics">${Array.isArray(d.topics)&&d.topics.length?d.topics.slice(0,12).map(t=>`<span class="pill">${esc(t)}</span>`).join(''):'Not available'}</div></dd></div></dl><p class="notice detail-source">Star count updated ${esc(displayDate(r.refreshed_at))}. ${data.details?(data.details_source==='snapshot'?'GitHub details saved '+esc(displayDate(data.details_fetched_at))+'.':'Live project details from GitHub.'):'GitHub details unavailable; showing saved catalogue data.'}</p></div></aside></div>`;setupCommunity(r.full_name);syncCompareButtons()}catch(e){
+  if(request!==repositoryRequest)return;
+  if(e.status===401){
+    el.innerHTML='<div class="panel detail-error"><h1 tabindex="-1">Sign in to view this repository</h1><p class="copy">The guest preview includes the top repositories in each category. Sign in to browse the full catalogue.</p><div class="detail-sign-in-actions"><button class="btn primary" id="repository-access-sign-in" type="button">Sign in</button><a class="inline-link" href="/">Back to the catalogue</a></div></div>';
+    $('#repository-access-sign-in').onclick=()=>$('#login-dialog').showModal();
+    return;
+  }
+  el.innerHTML=`<div class="panel detail-error"><h1 tabindex="-1">Repository unavailable</h1><p class="copy">${esc(e.message||'Please try again later.')}</p><a class="inline-link" href="/">Return to the catalogue →</a></div>`;
+}}function openCurrentPath() {
+  const repo = location.pathname.match(/^\/repo\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/);
+  if (repo) {
+    view('repository');
+    loadRepository(repo[1] + '/' + repo[2]);
+    return;
+  }
+  if (location.pathname === '/workspace') {
+    view('workspace', { history: false });
+    return;
+  }
+  const params = new URLSearchParams(location.search);
+  if (params.get('view') === 'compare') { view('compare', { history: false }); return; }
+  if (params.get('view') === 'new-listings') {
+    view('new-listings', { history: false });
+    return;
+  }
+  view('market', { history: false, language: (params.get('language') || '').trim().slice(0, 80) });
+}
+window.addEventListener('popstate',openCurrentPath);
+let currentCommunityRepo='', signedIn=!!window.currentNeonIdentity?.signed_in, favoriteNames=new Set(), favoritesReady=!signedIn;
+let catalogueRequest = 0, repositoryRequest = 0;
+window.addEventListener('repo-auth-change', event => {
+  const wasSignedIn = signedIn;
+  signedIn = !!event.detail?.signed_in;
+  favoritesReady = !signedIn;
+  if (!signedIn) {
+    favoriteNames.clear();
+    updateFavoriteStars();
+  } else {
+    loadFavoriteData().catch(() => { favoritesReady = false; updateFavoriteStars(); });
+  }
+  if (signedIn === wasSignedIn) return;
+  if (!signedIn) {
+    repos = [];
+    currentCommunityRepo = '';
+    repositoryRequest++;
+    $('#repository-detail').replaceChildren();
+    $('#ticker').textContent = 'Loading market data…';
+    $('#review-list').replaceChildren();
+    submissions = [];
+    renderLanguageMenu();
+    render();
+  }
+  load();
+  if (!$('#repository').classList.contains('hidden')) openCurrentPath();
+});
+function updateFavoriteStars(){document.querySelectorAll('[data-favorite-repo]').forEach(button=>{const name=button.dataset.favoriteRepo,active=signedIn&&favoriteNames.has(name.toLowerCase());button.textContent=active?'★':'☆';button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',signedIn?(favoritesReady?(active?'Remove '+name+' from watchlist':'Add '+name+' to watchlist'):'Load watchlist'):'Sign in to save '+name);button.title=signedIn?(favoritesReady?(active?'Remove from watchlist':'Add to watchlist'):'Retry loading watchlist'):'Sign in to add to watchlist'})}
+async function loadFavoriteData(){if(!signedIn){favoriteNames.clear();favoritesReady=true;updateFavoriteStars();return []}const d=await api('/api/favorites');if(!signedIn)return [];favoriteNames=new Set(d.favorites.map(x=>x.full_name.toLowerCase()));favoritesReady=true;updateFavoriteStars();return d.favorites}
+async function toggleLeaderboardFavorite(button){const name=button.dataset.favoriteRepo;if(!signedIn){$('#login-dialog').showModal();return}button.disabled=true;try{if(!favoritesReady){await loadFavoriteData();toast('Watchlist loaded. Select the star to save this repository.');return}const active=favoriteNames.has(name.toLowerCase());await api('/api/favorites',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,favorite:!active})});if(!signedIn)return;if(active)favoriteNames.delete(name.toLowerCase());else favoriteNames.add(name.toLowerCase());updateFavoriteStars();toast(active?'Removed from watchlist.':'Added to watchlist.')}catch(e){toast(e.message)}finally{button.disabled=false}}
+
+async function setupCommunity(name){currentCommunityRepo=name;const toggle=$('#favorite-toggle'),entry=$('#comment-entry');if(!toggle||!entry)return;toggle.disabled=true;entry.innerHTML=signedIn?`<form id="comment-form" class="form comment-compose"><label for="comment-body">Share your thoughts</label><textarea id="comment-body" maxlength="2000" required placeholder="What should other developers know about this project?"></textarea><p class="notice">Your comment is public. Up to 2,000 characters.</p><div id="comment-error" role="alert" style="color:#ffacac"></div><button class="btn primary" type="submit">Post comment</button></form>`:`<p class="notice comment-compose">Sign in to save this repository or join the public discussion. <button class="btn" type="button" id="comment-sign-in">Sign in</button></p>`;
+if(!signedIn){toggle.textContent='☆ Sign in to save';toggle.disabled=false;toggle.onclick=()=>$('#login-dialog').showModal();$('#comment-sign-in').onclick=()=>$('#login-dialog').showModal()}else{try{await loadFavoriteData();if(currentCommunityRepo!==name||!$('#favorite-toggle'))return;const active=favoriteNames.has(name.toLowerCase());toggle.textContent=active?'★ On your watchlist':'☆ Add to watchlist';toggle.setAttribute('aria-pressed',String(active));toggle.disabled=false;toggle.onclick=async()=>{toggle.disabled=true;try{await api('/api/favorites',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,favorite:!favoriteNames.has(name.toLowerCase())})});await setupCommunity(name)}catch(e){toast(e.message);toggle.disabled=false}}}catch(e){toggle.textContent='☆ Watchlist unavailable';toggle.disabled=false;toggle.onclick=()=>setupCommunity(name)}const form=$('#comment-form');if(form)form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;$('#comment-error').textContent='';try{await api('/api/comments',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,body:$('#comment-body').value})});form.reset();await loadComments(name);toast('Comment posted.')}catch(err){$('#comment-error').textContent=err.message}finally{button.disabled=false}}}
+loadComments(name)}
+async function loadComments(name){const el=$('#comments-list');if(!el)return;try{const d=await api('/api/comments?name='+encodeURIComponent(name));if(currentCommunityRepo!==name||!$('#comments-list'))return;el.innerHTML=d.comments.length?d.comments.map(c=>`<article class="comment-item"><div class="comment-meta"><strong>${esc(c.author_name)}</strong><span class="tiny">${esc(displayDate(c.created_at))}</span></div><p class="copy">${esc(c.body)}</p>${c.can_delete?`<button class="btn comment-delete" type="button" data-comment-delete="${Number(c.id)}">Delete comment</button>`:''}</article>`).join('')+'<p class="notice">Showing the latest 50 comments.</p>':'<p class="notice">No comments yet. Start the conversation.</p>';el.onclick=async e=>{const cancel=e.target.closest('[data-cancel-delete]');if(cancel){const b=cancel.previousElementSibling;b.textContent='Delete comment';delete b.dataset.confirmDelete;cancel.remove();return}const b=e.target.closest('[data-comment-delete]');if(!b)return;if(!b.dataset.confirmDelete){b.dataset.confirmDelete='yes';b.textContent='Confirm delete';const cancelButton=document.createElement('button');cancelButton.type='button';cancelButton.className='btn comment-delete';cancelButton.dataset.cancelDelete='yes';cancelButton.textContent='Cancel';b.after(cancelButton);return}b.disabled=true;try{await api('/api/comment-delete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:Number(b.dataset.commentDelete)})});await loadComments(name)}catch(err){toast(err.message);b.disabled=false}}}catch(e){el.innerHTML=`<p class="notice">${esc(e.message)}</p>`}}
+function growth(r){let v=r['base'+period];return v==null?null:Number(r.stars)-Number(v)}
+function snapshotHistory(repo) {
+  let history = repo.history;
+  if (typeof history === 'string') {
+    try { history = JSON.parse(history); } catch { return []; }
+  }
+  return Array.isArray(history) ? history : [];
+}
+function repoHistory(r){let h=snapshotHistory(r);let days=period==='24'?1:Number(period);let cutoff=Date.now()-days*86400000;return h.filter(p=>Number.isFinite(Number(p.stars))&&new Date(p.date+'T00:00:00Z').getTime()>=cutoff-86400000)}function line(points,width=105,height=34){if(points.length<2)return '<span class="spark-empty">Collecting data</span>';let values=points.map(p=>Number(p.stars)),min=Math.min(...values),max=Math.max(...values),range=max-min||1;let xy=values.map((v,i)=>`${(i*(width-4)/(values.length-1)+2).toFixed(1)},${(height-3-(v-min)/range*(height-6)).toFixed(1)}`).join(' ');return `<svg class="sparkline" viewBox="0 0 ${width} ${height}" role="img" aria-label="Star count history"><polyline points="${xy}" fill="none" stroke="#4ff966" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function comparableStarGrowth(repositories, days) {
+  const dayMs = 86400000;
+  const snapshots = new Map();
+  for (const repo of repositories) {
+    for (const point of snapshotHistory(repo)) {
+      const time = Date.parse(point.date + 'T00:00:00Z');
+      const stars = Number(point.stars);
+      if (!Number.isFinite(time) || point.stars == null || !Number.isFinite(stars)) continue;
+      if (!snapshots.has(time)) snapshots.set(time, new Map());
+      snapshots.get(time).set(repo.id, stars);
+    }
+  }
+
+  const allTimes = [...snapshots.keys()].sort((a, b) => a - b);
+  const latest = allTimes.at(-1);
+  const times = allTimes.filter(time => time >= latest - days * dayMs);
+  for (let end = times.length - 1; end > 0; end--) {
+    const endStars = snapshots.get(times[end]);
+    for (let start = 0; start < end; start++) {
+      const startStars = snapshots.get(times[start]);
+      const tracked = [...startStars.keys()].filter(id => endStars.has(id));
+      if (!tracked.length) continue;
+
+      const baseline = tracked.reduce((sum, id) => sum + startStars.get(id), 0);
+      const points = [];
+      for (const time of times.slice(start, end + 1)) {
+        const stars = snapshots.get(time);
+        // A missing snapshot should never be counted as a gain or loss.
+        if (tracked.every(id => stars.has(id))) {
+          const total = tracked.reduce((sum, id) => sum + stars.get(id), 0);
+          points.push({ time, growth: total - baseline });
+        }
+      }
+      return { points, tracked: tracked.length };
+    }
+  }
+  return null;
+}
+
+function renderChart() {
+  const chart = $('#market-chart');
+  const note = $('#chart-note');
+  const coverage = $('#chart-repo-count');
+  const result = comparableStarGrowth(repos, period === '24' ? 1 : Number(period));
+  if (!result) {
+    chart.innerHTML = '<p class="notice">No comparable snapshots in this period yet.</p>';
+    note.textContent = 'The chart needs two dates with snapshots for at least one of the same repositories.';
+    coverage.textContent = '';
+    return;
+  }
+
+  const { points, tracked } = result;
+  const first = points[0];
+  const last = points.at(-1);
+  const values = points.map(point => point.growth);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const coordinates = points.map(point => {
+    const x = 4 + 292 * (point.time - first.time) / (last.time - first.time);
+    const y = max === min ? 70 : 125 - 110 * (point.growth - min) / (max - min);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  const change = (last.growth > 0 ? '+' : '') + last.growth.toLocaleString();
+  const dates = [first.time, last.time].map(time => new Date(time).toISOString().slice(0, 10));
+  coverage.textContent = tracked.toLocaleString() + (tracked === 1 ? ' repo tracked' : ' repos tracked');
+  chart.innerHTML = '<svg class="chart-svg" viewBox="0 0 300 135" preserveAspectRatio="none" role="img" aria-label="Net GitHub star change: ' +
+    esc(change) + '"><path class="chart-grid" d="M0 15H300 M0 50H300 M0 85H300 M0 125H300"/><polyline points="' +
+    coordinates + '" fill="none" stroke="#4ff966" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>';
+  note.textContent = 'Net change: ' + change + ' GitHub stars · ' + dates.join(' to ') + ' (UTC)';
+}
+
+function renderRows(target, search, category, periodLabel) {
+  const query = $(search).value.toLowerCase();
+  const selectedCategory = $(category).value;
+  const selectedLanguage = target === '#rows' ? languageKey(marketLanguage) : '';
+  const matching = repos.filter(repo =>
+    (!selectedLanguage || selectedLanguage === languageKey(repo.language)) &&
+    (selectedCategory === 'All categories' || repo.category === selectedCategory) &&
+    [repo.full_name, repo.description, repo.language].some(value => String(value || '').toLowerCase().includes(query))
+  ).sort((a, b) => {
+    const first = growth(a);
+    const second = growth(b);
+    if (first == null) return second == null ? b.stars - a.stars : 1;
+    return second == null ? -1 : second - first;
+  });
+  const langColors = {JavaScript:'#f1e05a', TypeScript:'#3178c6', Python:'#f1db59', Go:'#00add8', Rust:'#dea584', 'C++':'#f34b7d', HTML:'#e34c26'};
+  $(target).innerHTML = matching.map((repo, index) => {
+    const gained = growth(repo);
+    const language = String(repo.language || '—');
+    const growthText = gained == null ? '—' : (gained > 0 ? '+' : '') + gained.toLocaleString();
+    return `<tr role="row">
+      <td class="rank" role="cell">${gained == null ? '—' : index + 1}</td>
+      <td class="repo-name" role="cell">
+        <div class="repo-name-heading"><button class="favorite-star" type="button" data-favorite-repo="${esc(repo.full_name)}" aria-pressed="${signedIn&&favoriteNames.has(repo.full_name.toLowerCase())}" aria-label="${signedIn?(favoriteNames.has(repo.full_name.toLowerCase())?'Remove '+esc(repo.full_name)+' from watchlist':'Add '+esc(repo.full_name)+' to watchlist'):'Sign in to save '+esc(repo.full_name)}">${signedIn&&favoriteNames.has(repo.full_name.toLowerCase())?'★':'☆'}</button><a class="repo" href="${repoPath(repo.full_name)}">${esc(repo.full_name)} →</a></div>
+        <div class="desc">${esc(repo.description || 'No description provided.')}</div><button class="btn compare-add" type="button" data-compare-repo="${esc(repo.full_name)}" aria-pressed="${compareNames.includes(repo.full_name.toLowerCase())}">${compareNames.includes(repo.full_name.toLowerCase())?'✓ Selected for comparison':'+ Compare'}</button>
+      </td>
+      <td class="repo-category" role="cell"><span class="pill cat-${esc(repo.category.replaceAll(' & ', '-').replaceAll(' ', '-'))}">${esc(repo.category)}</span></td>
+      <td class="mono repo-language" role="cell"><span class="lang-dot" style="background:${langColors[language] || '#91a1a7'}"></span>${esc(language)}</td>
+      <td class="mono repo-stars" role="cell"><span class="metric-label" aria-hidden="true">Total stars</span>${Number(repo.stars).toLocaleString()}</td>
+      <td class="mono green repo-growth" role="cell"><span class="metric-label" aria-hidden="true">${periodLabel} star growth</span>${growthText}</td>
+      <td class="repo-trend" role="cell"><span class="metric-label" aria-hidden="true">${periodLabel} trend</span>${line(repoHistory(repo))}</td>
+    </tr>`;
+  }).join('') || '<tr role="row"><td role="cell" colspan="7" class="notice">No repositories match this view.</td></tr>';
+}
+
+function render() {
+  const label = period === '24' ? '24H' : period + 'D';
+  for (const prefix of ['', 'trending-']) {
+    const growthHead = $('#' + prefix + 'growthhead');
+    growthHead.textContent = label + ' ★';
+    growthHead.setAttribute('aria-label', label + ' star growth');
+    $('#' + prefix + 'trendhead').textContent = label + ' TREND';
+    renderRows('#' + prefix + 'rows', '#' + prefix + 'search', '#' + prefix + 'category', label);
+  }
+  updateFavoriteStars();
+  renderChart();
+  renderEditors();
+  renderNew();
+}
+function renderEditors() {
+  const selections = [
+    ['cli/cli', 'A practical way to work with GitHub repositories, issues, and pull requests from the terminal.'],
+    ['duckdb/duckdb', 'An analytical database designed for exploring and querying data directly.'],
+    ['penpot/penpot', 'An open-source design and prototyping platform for teams.']
+  ];
+  const picks = selections.flatMap(([name, description]) => {
+    const repo = repos.find(item => item.full_name.toLowerCase() === name);
+    return repo ? [{ repo, description }] : [];
+  });
+  $('#editors-list').innerHTML = picks.map(({ repo, description }) => `
+    <article class="review-card editors-panel">
+      <div class="eyebrow">✦ EDITOR’S PICK / ${esc(repo.category)}</div>
+      <h3><a class="repo" href="${repoPath(repo.full_name)}">${esc(repo.full_name)}</a></h3>
+      <p class="copy">${esc(description)}</p>
+      <p class="notice">${Number(repo.stars).toLocaleString()} GitHub stars · ${esc(repo.language || 'Language not specified')} · ${esc(repo.license || 'License not specified')}</p>
+    </article>`).join('') || '<p class="notice">No editor’s picks in this view.</p>';
+  const featured = picks[0];
+  $('#editors-pick').hidden = !featured;
+  $('#market-editors-pick').innerHTML = featured ? `
+    <div class="featured"><a class="repo" href="${repoPath(featured.repo.full_name)}">${esc(featured.repo.full_name)}</a></div>
+    <p class="copy">${esc(featured.description)}</p>` : '';
+}
+function renderNew(){let a=[...repos].sort((a,b)=>new Date(b.listed_at||b.first_seen)-new Date(a.listed_at||a.first_seen));$('#new-list').innerHTML=a.length?a.map(r=>`<article class="review-card"><div class="eyebrow">${esc(r.category)} / FIRST LISTED ${(r.listed_at||r.first_seen)?esc(String(r.listed_at||r.first_seen).slice(0,10)):'UNKNOWN'}</div><h3><a class="repo" href="${repoPath(r.full_name)}">${esc(r.full_name)}</a></h3><p class="copy">${esc(r.description||'No description provided.')}</p><p class="notice">${Number(r.stars).toLocaleString()} GitHub stars</p><a class="inline-link" style="display:inline-block;margin-top:14px" href="${repoPath(r.full_name)}">View repository →</a></article>`).join(''):'<p class="notice">No listings available.</p>'}
+async function load(){const request=++catalogueRequest;try{let d=await api('/api/repositories');if(request!==catalogueRequest)return;
+$('#catalogue-preview').hidden = d.guest_limit == null;
+$('#catalogue-preview-limit').textContent = d.guest_limit == null ? '' : 'Top ' + d.guest_limit + ' repositories';
+repos=d.repositories;renderLanguageMenu();renderCompare();syncCompareButtons();let tickerItems='<span class="ticker-item">GITHUB STAR GROWTH <b>●</b></span>'+repos.map(r=>{let seven=r.base7!=null,baseline=seven?r.base7:r.previous_stars,g=baseline==null?null:Number(r.stars)-Number(baseline);return `<span class="ticker-item">${esc(r.full_name.toUpperCase())} <b>${g==null?'Collecting data':(g>0?'+':'')+g.toLocaleString()+' ★ '+(seven?'(7D)':'(since previous snapshot)')}</b></span>`}).join('');$('#ticker').innerHTML='<div class="ticker-track"><div class="ticker-group">'+tickerItems+'</div><div class="ticker-group" aria-hidden="true">'+tickerItems+'</div></div>';requestAnimationFrame(()=>{const track=$('.ticker-track'),group=$('.ticker-group');if(track&&group){const pixelsPerSecond=45,duration=Math.max(90,group.scrollWidth/pixelsPerSecond);track.style.setProperty('--ticker-duration',duration+'s')}});render()}catch(e){if(request!==catalogueRequest)return;for (const id of ['#rows', '#trending-rows']) $(id).innerHTML='<tr role="row"><td role="cell" colspan="7" class="notice">Could not load the catalogue. Try again later.</td></tr>';toast(e.message)}}
+async function loadReviews(){try{submissions=(await api('/api/submissions')).submissions;renderReviews()}catch(e){$('#review-list').textContent=e.message}}function renderReviews(){let f=$('#statusfilter').value,a=submissions.filter(x=>f==='all'||(f==='published'?x.published&&x.status!=='rejected':(f==='approved'?x.status==='approved'&&!x.published:x.status===f)));$('#review-list').innerHTML=a.length?a.map(x=>{let label=x.status==='rejected'?(x.published?'REJECTED · ALREADY LISTED':'REJECTED'):x.published?'PUBLISHED':x.status==='approved'?'APPROVED · YOUR FINAL REVIEW':'AWAITING FIRST REVIEW';return `<article class="review-card"><div class="tiny" style="color:var(--yellow)">● ${esc(label)} / ${esc(String(x.submitted_at).slice(0,10))}</div><h3>${esc(x.full_name)}</h3><a target="_blank" rel="noopener noreferrer" href="https://github.com/${esc(x.full_name)}" style="color:var(--green)">View on GitHub ↗</a><p class="copy">${esc(x.description||'No description provided.')}</p><p class="notice">${esc(x.note||'No submission note.')}<br>${x.github_id==null?'GitHub details awaiting verification':Number(x.stars).toLocaleString()+' stars · '+esc(x.license||'License unspecified')}</p>${x.status==='pending'?'<p class="notice" style="margin-top:15px">Waiting for the scheduled first review.</p>':`<p class="notice" style="margin-top:12px">${x.status==='rejected'?'Reason for rejection':'First review'}: ${esc(x.review_note||'No note')}</p>${x.status==='approved'&&!x.published?`<div class="review-actions"><button class="btn primary" data-publish="${x.id}">Publish</button></div>`:''}`}</article>`}).join(''):'<p class="notice">No submissions in this view.</p>'}
+['#rows','#trending-rows'].forEach(selector=>$(selector).addEventListener('click',event=>{const button=event.target.closest('[data-favorite-repo]');if(button)toggleLeaderboardFavorite(button)}));
+if(signedIn)loadFavoriteData().catch(()=>{favoritesReady=false;updateFavoriteStars()});
+$('#catalogue-sign-in').onclick=()=>$('#login-dialog').showModal();
+$('#language-menu').addEventListener('click', event => {
+  const button = event.target.closest('[data-language]');
+  if (button) browseLanguage(button.dataset.language);
+});
+$$('[data-view]').forEach(b=>b.onclick=e=>{e.preventDefault();view(b.dataset.view)});$$('[data-category]').forEach(b=>b.onclick=()=>{view('market');$('#category').value=b.dataset.category;render();b.classList.add('active');b.setAttribute('aria-current','true');$$('aside [data-view]').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current')})});$$('[data-submit]').forEach(b=>b.onclick=()=>$('#dialog').showModal());$('#close').onclick=()=>$('#dialog').close();$('#search').oninput=render;$('#category').onchange=render;$('#trending-search').oninput=render;$('#trending-category').onchange=render;$$('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;$$('[data-period]').forEach(x=>{const selected=x.dataset.period===period;x.classList.toggle('active',selected);x.setAttribute('aria-pressed',String(selected))});render()});$('#statusfilter').onchange=renderReviews;
+$('#inline-submit').onsubmit=async e=>{e.preventDefault();let button=e.target.querySelector('button[type=submit]');button.disabled=true;$('#inline-error').textContent='';try{let result=await api('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('#inline-url').value,category:$('#inline-category').value,note:''})});e.target.reset();toast(result.metadata_pending?'Submitted for review. GitHub details will be checked.':'Submitted for review.')}catch(err){$('#inline-error').textContent=err.message}finally{button.disabled=false}};
+$('#submitform').onsubmit=async e=>{e.preventDefault();let b=e.target.querySelector('button[type=submit]');b.disabled=true;$('#formerror').textContent='';try{let result=await api('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('#url').value,category:$('#suggest-category').value,note:$('#note').value})});e.target.reset();$('#dialog').close();toast(result.metadata_pending?'Submitted for review. GitHub details will be checked.':'Submitted for review.')}catch(err){$('#formerror').textContent=err.message}finally{b.disabled=false}};
+$('#review-list').onclick=async e=>{let pub=e.target.closest('[data-publish]');if(!pub)return;pub.disabled=true;try{await api('/api/publish',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:Number(pub.dataset.publish)})});toast('Repository published to the catalogue.');await loadReviews();await load()}catch(err){toast(err.message);pub.disabled=false}};$('#refresh').onclick=async e=>{e.target.disabled=true;try{let d=await api('/api/refresh',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});toast(`Refreshed ${d.updated} repositories; ${d.failed} failed.`);await load()}catch(err){toast(err.message)}finally{e.target.disabled=false}};
+$('#collections-list').innerHTML=categories.map(({name,summary})=>`<article class="review-card"><h3>${esc(name)}</h3><p class="copy">${esc(summary)}</p><button class="btn" data-collection="${esc(name)}">View repositories</button></article>`).join('');$$('[data-collection]').forEach(b=>b.onclick=()=>{view('market');$('#category').value=b.dataset.collection;render()});initWorkspace();load();if(location.pathname !== '/' || location.search)openCurrentPath();
+</script></body></html>
